@@ -52,7 +52,9 @@ El script valida el JSON y explica qué campo está mal antes de generar nada.
 | `saludo` | Título del mensaje interior |
 | `mensaje` | Lista de párrafos (admite emojis) |
 | `firma` | Firma al final |
-| `tema` | Opcional: `coral` (por defecto) o `azul`. Los temas viven en `plantilla/tokens.css` |
+| `tema` | Opcional: `coral` (por defecto), `azul` o `morado`. Los temas viven en `plantilla/tokens.css` |
+| `portada` | Opcional: cómo se abre. `libro` (por defecto, la portada gira) o `regalo` (caja con lazo: el lazo se deshace, la tapa sale volando) |
+| `decoracion` | Opcional: `ninguna` (por defecto) o `navidad` (acebo en el pastel y un arbolito cuyas luces y estrella se encienden al soplar) |
 | `velas` | De 1 a 9 velas normales |
 | `numero` | Opcional: velas con forma de número (ej. `18`, hasta 99). Si está, reemplaza a `velas` |
 | `final` | Opcional: qué pasa al apagar la última vela. `confeti` (por defecto) o `fuegos` (el fondo se oscurece, aparece un cielo estrellado y salen fuegos artificiales) |

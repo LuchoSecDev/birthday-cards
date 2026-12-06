@@ -101,8 +101,12 @@
   document.documentElement.dataset.tema = datos.tema || "coral";
   document.getElementById("to").textContent = "para " + datos.nombre;
 
+  if (datos.portada === "regalo") {
+    document.querySelector(".hint").textContent = "Abre tu regalo y sopla las velas";
+  }
+
   const svg = document.getElementById("cake");
-  drawCake(svg);
+  drawCake(svg, { decoracion: datos.decoracion });
   svg.classList.add("lit"); // con la luz de las velas sobre el glaseado
 
   const NS = "http://www.w3.org/2000/svg";

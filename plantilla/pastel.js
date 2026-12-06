@@ -7,7 +7,9 @@
 // var(--...)), no de aquí; las animaciones también están en CSS.
 //
 // La cara de arriba del piso alto está centrada en y = 12: ahí se apoyan las velas.
-function drawCake(svg) {
+// opciones.decoracion === "navidad": ramitas de acebo en lugar de frutos con crema.
+function drawCake(svg, opciones = {}) {
+  const navidad = opciones.decoracion === "navidad";
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent = svg) => {
     const node = document.createElementNS(NS, tag);
@@ -135,16 +137,91 @@ function drawCake(svg) {
   });
   piping(130, 74, 9, 68, 11, "frosting-pink", upper.g);
 
-  // Frutos con crema sobre el borde de arriba (detrás y a los lados de las velas)
+  // Adornos sobre el borde de arriba (detrás y a los lados de las velas):
+  // frutos con crema, o ramitas de acebo en la decoración "navidad"
   for (const angle of [200, 235, 305, 340, 25, 155]) {
     const t = (angle * Math.PI) / 180;
     const x = 130 + 74 * 0.8 * Math.cos(t);
     const y = 12 + 9 * 0.8 * Math.sin(t);
-    el("circle", { cx: x, cy: y, r: 5, class: "frosting" });
-    el("circle", { cx: x, cy: y - 4, r: 3.8, class: "berry" });
-    el("circle", { cx: x - 1.2, cy: y - 5.4, r: 1.2, class: "gloss" });
+    if (navidad) holly(x, y);
+    else {
+      el("circle", { cx: x, cy: y, r: 5, class: "frosting" });
+      el("circle", { cx: x, cy: y - 4, r: 3.8, class: "berry" });
+      el("circle", { cx: x - 1.2, cy: y - 5.4, r: 1.2, class: "gloss" });
+    }
+  }
+  if (navidad) {
+    // una ramita más grande al frente de cada piso
+    holly(130, frontY(130, 12, 74, 9, 130) + 4, 1.3);
+    holly(130, frontY(130, 70, 106, 12, 130) + 4, 1.4);
+  }
+
+  // Ramita de acebo: dos hojas y tres frutos rojos, centrada en (x, y)
+  function holly(x, y, s = 1) {
+    el("ellipse", { cx: x - 5 * s, cy: y - 1 * s, rx: 6 * s, ry: 2.6 * s, class: "holly", transform: `rotate(-22 ${x - 5 * s} ${y - 1 * s})` });
+    el("ellipse", { cx: x + 5 * s, cy: y - 1 * s, rx: 6 * s, ry: 2.6 * s, class: "holly", transform: `rotate(22 ${x + 5 * s} ${y - 1 * s})` });
+    for (const [dx, dy] of [[-1.8, -2.6], [1.8, -2.6], [0, -5]]) {
+      el("circle", { cx: x + dx * s, cy: y + dy * s, r: 2 * s, class: "holly-berry" });
+    }
+    el("circle", { cx: x - 0.6 * s, cy: y - 5.6 * s, r: 0.7 * s, class: "gloss" });
   }
 
   // Luz de las velas sobre el glaseado (se apaga al soplar: clase "lit" en el <svg>)
   el("ellipse", { cx: 130, cy: 12, rx: 64, ry: 9, fill: "url(#candleLight)", class: "candlelight" });
+}
+
+// Arbolito de Navidad (decoración "navidad"), en un <svg viewBox="0 0 80 150">.
+// Las luces (clase "luz") llevan --i para encenderse una tras otra y la estrella
+// (clase "estrella") brilla al final; las animaciones están en estilos.css.
+function drawTree(svg) {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent = svg) => {
+    const node = document.createElementNS(NS, tag);
+    for (const k in attrs) node.setAttribute(k, attrs[k]);
+    parent.appendChild(node);
+    return node;
+  };
+
+  el("rect", { x: 34, y: 128, width: 12, height: 18, rx: 2, class: "tronco" });
+
+  // Tres pisos de follaje (de abajo arriba); la mitad izquierda más clara da volumen
+  const pisos = [
+    { top: 70, bottom: 132, half: 38 },
+    { top: 42, bottom: 98, half: 30 },
+    { top: 16, bottom: 66, half: 21 }
+  ];
+  for (const p of pisos) {
+    el("path", { d: `M40 ${p.top} L${40 + p.half} ${p.bottom} Q40 ${p.bottom + 6} ${40 - p.half} ${p.bottom} Z`, class: "follaje-sombra" });
+    el("path", { d: `M40 ${p.top} L40 ${p.bottom + 3} Q${40 - p.half * 0.5} ${p.bottom + 4} ${40 - p.half} ${p.bottom} Z`, class: "follaje" });
+  }
+
+  // Guirnaldas doradas en diagonal
+  el("path", { d: "M20 120 Q44 118 66 104", class: "guirnalda" });
+  el("path", { d: "M24 88 Q42 86 58 76", class: "guirnalda" });
+  el("path", { d: "M30 58 Q42 56 52 48", class: "guirnalda" });
+
+  // Bolas fijas
+  for (const [x, y, c] of [[30, 112, ""], [56, 122, "b2"], [46, 92, "b3"], [28, 80, "b2"], [52, 64, ""], [36, 50, "b3"]]) {
+    el("circle", { cx: x, cy: y, r: 3.4, class: `bola ${c}` });
+  }
+
+  // Luces, numeradas de abajo arriba para encenderse en ese orden
+  const luces = [
+    [18, 128], [32, 124], [46, 120], [60, 112], [70, 106],
+    [24, 96], [38, 90], [50, 84], [60, 78],
+    [30, 64], [42, 58], [50, 52],
+    [36, 38], [44, 32]
+  ];
+  luces.forEach(([x, y], i) => {
+    el("circle", { cx: x, cy: y, r: 2.2, class: `luz c${(i % 3) + 1}`, style: `--i: ${i}` });
+  });
+
+  // Estrella de 5 puntas en la punta
+  const puntas = [];
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 === 0 ? 9 : 4;
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    puntas.push(`${(40 + r * Math.cos(a)).toFixed(1)},${(12 + r * Math.sin(a)).toFixed(1)}`);
+  }
+  el("polygon", { points: puntas.join(" "), class: "estrella" });
 }

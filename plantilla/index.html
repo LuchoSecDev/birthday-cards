@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-tema="{{TEMA}}">
+<html lang="es" data-tema="{{TEMA}}" data-portada="{{PORTADA}}" data-decoracion="{{DECORACION}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -39,19 +39,46 @@
       <span class="cover-face cover-front">
         <span class="cover-inner">
           <span class="cover-title">¡Feliz cumpleaños!</span>
-          <span class="cover-to" id="coverTo"></span>
+          <span class="cover-to" data-para></span>
           <span class="seal" aria-hidden="true">Abrir</span>
         </span>
       </span>
       <span class="cover-face cover-back" aria-hidden="true"></span>
+
+      <!-- Portada "regalo" (campo "portada" del JSON): caja con tapa, lazo y etiqueta.
+           Al abrir, el lazo se deshace, la tapa sale volando y la caja se desvanece. -->
+      <span class="gift" aria-hidden="true">
+        <span class="gift-box"></span>
+        <span class="gift-lid"></span>
+        <svg class="gift-bow" viewBox="0 0 120 64">
+          <g class="bow-knot">
+            <path class="bow-tail" d="M54 34 L38 62 L46 60 L50 64 L58 38 Z"/>
+            <path class="bow-tail" d="M66 34 L82 62 L74 60 L70 64 L62 38 Z"/>
+            <path class="bow-loop" d="M58 32 C40 6 8 4 10 22 C12 38 40 40 58 34 Z"/>
+            <path class="bow-loop" d="M62 32 C80 6 112 4 110 22 C108 38 80 40 62 34 Z"/>
+            <path class="bow-inner" d="M54 31 C42 18 24 16 24 23 C25 30 42 32 54 33 Z"/>
+            <path class="bow-inner" d="M66 31 C78 18 96 16 96 23 C95 30 78 32 66 33 Z"/>
+            <rect class="bow-center" x="52" y="26" width="16" height="14" rx="5"/>
+          </g>
+        </svg>
+        <span class="gift-tag">
+          <span class="gift-tag-title">¡Feliz cumpleaños!</span>
+          <span class="gift-tag-to" data-para></span>
+        </span>
+        <span class="gift-hint">Toca para abrir</span>
+      </span>
     </button>
 
     <section class="inside" id="inside" aria-live="polite">
       <p class="eyebrow">Pide un deseo y sopla</p>
 
       <div class="cake-wrap">
-        <div class="candles" id="candles"></div>
-        <svg class="cake" id="cake" viewBox="0 0 260 150" aria-hidden="true"></svg>
+        <div class="cake-col">
+          <div class="candles" id="candles"></div>
+          <svg class="cake" id="cake" viewBox="0 0 260 150" aria-hidden="true"></svg>
+        </div>
+        <!-- Arbolito de la decoración "navidad": sus luces se encienden al soplar -->
+        <svg class="tree" id="tree" viewBox="0 0 80 150" aria-hidden="true"></svg>
       </div>
 
       <p class="wish" id="wish">Toca cada vela para apagarla.</p>

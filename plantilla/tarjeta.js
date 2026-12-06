@@ -16,7 +16,12 @@ const wish = $("wish");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Contenido (textContent: el texto nunca se interpreta como HTML)
-$("coverTo").textContent = "para " + TARJETA.nombre;
+// "para <nombre>" va en la portada de libro y en la etiqueta del regalo (data-para)
+document.querySelectorAll("[data-para]").forEach((el) => { el.textContent = "para " + TARJETA.nombre; });
+// Portada y decoración elegidas en el JSON (el script las pone en <html data-...>)
+const esRegalo = document.documentElement.dataset.portada === "regalo";
+const esNavidad = document.documentElement.dataset.decoracion === "navidad";
+if (esRegalo) $("cover").setAttribute("aria-label", "Abrir el regalo");
 $("greeting").textContent = TARJETA.saludo;
 $("signature").textContent = TARJETA.firma;
 for (const parrafo of TARJETA.mensaje) {
@@ -55,6 +60,7 @@ function buildCandles() {
   blowAllBtn.disabled = false;
   cakeEl.classList.add("lit"); // velas encendidas: su luz se refleja en el glaseado
   cakeEl.classList.remove("celebrate");
+  $("tree").classList.remove("lit"); // el arbolito vuelve a quedar apagado
 }
 
 function blowOut(candle) {
@@ -71,6 +77,7 @@ function blowOut(candle) {
     vibrate();
     cakeEl.classList.remove("lit");
     cakeEl.classList.add("celebrate"); // saltito del pastel (estilos.css)
+    if (esNavidad) $("tree").classList.add("lit"); // se encienden las luces y la estrella
     actions.hidden = true; // ya no quedan velas: "Soplar todas" desaparece
   } else {
     wish.textContent = left === 1 ? "Queda 1 vela." : "Quedan " + left + " velas.";
@@ -89,7 +96,9 @@ function vibrate() {
 }
 
 // Abrir / cerrar
-const TURN_MS = reduceMotion ? 200 : 1100; // igual que la transición de .cover
+// Cuánto tarda en cerrarse la portada (igual que sus transiciones en estilos.css):
+// el libro gira en 1,1 s; el regalo se rearma (caja, tapa, lazo) en unos 1,3 s.
+const TURN_MS = reduceMotion ? 200 : esRegalo ? 1400 : 1100;
 let resetTimer = null;
 function openCard() {
   clearTimeout(resetTimer);
@@ -308,5 +317,6 @@ function tick() {
   if (!rafId) ctx.clearRect(0, 0, innerWidth, innerHeight);
 }
 
-drawCake($("cake"));
+drawCake($("cake"), { decoracion: TARJETA.decoracion });
+if (esNavidad) drawTree($("tree"));
 buildCandles();

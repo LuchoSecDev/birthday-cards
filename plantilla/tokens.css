@@ -22,6 +22,10 @@
   --plate: #d9cfd6;       /* plato */
   --sky-deep: #02040c;    /* cielo estrellado del final "fuegos" (igual en todos los temas) */
   --sky-glow: #101a3e;    /* resplandor del horizonte en ese cielo */
+  --holly: #2f7a4e;       /* hojas de acebo y arbolito (decoración "navidad") */
+  --holly-deep: #1f5638;  /* sombra del arbolito */
+  --holly-berry: #d8364a; /* frutos rojos del acebo */
+  --trunk: #6b4a3a;       /* tronco del arbolito */
 
   --font-display: "Shrikhand", "Georgia", serif;
   --font-body: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -43,4 +47,19 @@
   --mint: #9fd3ff;
   --frosting-2: #cfe0ff;
   --plate: #cfd5e6;
+}
+
+/* Tema "morado": noche violeta, portada amatista y dorado como contraste */
+:root[data-tema="morado"] {
+  --night: #1a0f2e;
+  --night-2: #3a2266;
+  --paper: #fbf7ff;
+  --ink: #24183a;
+  --ink-soft: #6b5d82;
+  --accent: #8248d0;
+  --accent-deep: #57289a;
+  --marigold: #f5c04a;
+  --mint: #cdb8ff;
+  --frosting-2: #e6d9ff;
+  --plate: #ddd3ea;
 }

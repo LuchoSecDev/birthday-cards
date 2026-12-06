@@ -58,7 +58,7 @@ if ($null -ne $datos.numero) {
     $errores += "'velas' debe ser un número entero entre 1 y 9 (o usa 'numero' para velas con forma de número)."
 }
 # Temas definidos en plantilla\tokens.css; uno nuevo hay que añadirlo en los dos sitios.
-$temas = "coral", "azul"
+$temas = "coral", "azul", "morado"
 $tema = if ($null -ne $datos.tema) { $datos.tema } else { "coral" }
 if ($tema -notin $temas) {
     $errores += "'tema' debe ser uno de: $($temas -join ', ')."
@@ -67,6 +67,17 @@ if ($tema -notin $temas) {
 $finales = "confeti", "fuegos"
 if ($null -ne $datos.final -and $datos.final -notin $finales) {
     $errores += "'final' debe ser uno de: $($finales -join ', ')."
+}
+# Cómo se abre la tarjeta y adornos opcionales (estilos.css y tarjeta.js los interpretan).
+$portadas = "libro", "regalo"
+$portada = if ($null -ne $datos.portada) { $datos.portada } else { "libro" }
+if ($portada -notin $portadas) {
+    $errores += "'portada' debe ser uno de: $($portadas -join ', ')."
+}
+$decoraciones = "ninguna", "navidad"
+$decoracion = if ($null -ne $datos.decoracion) { $datos.decoracion } else { "ninguna" }
+if ($decoracion -notin $decoraciones) {
+    $errores += "'decoracion' debe ser uno de: $($decoraciones -join ', ')."
 }
 if ($datos.url -is [string] -and ($datos.url -notmatch '^https://[^/\s]+$')) {
     $errores += "'url' debe ser solo el dominio con https:// y sin / final (ej. https://ana.tudominio.com)."
@@ -95,7 +106,9 @@ foreach ($archivo in "tokens.css", "pastel.css", "estilos.css", "pastel.js", "fu
 $enc = { param($texto) $texto.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace('"', "&quot;") }
 $velasAlt = if ($null -ne $datos.numero) { "velas con forma del número $($datos.numero)" } else { "$($datos.velas) velas encendidas" }
 $reemplazos = @{
-    "{{TEMA}}"        = $tema # ya validado contra $temas
+    "{{TEMA}}"        = $tema # ya validados contra sus listas
+    "{{PORTADA}}"     = $portada
+    "{{DECORACION}}"  = $decoracion
     "{{TITULO}}"      = & $enc $datos.previa.titulo
     "{{DESCRIPCION}}" = & $enc $datos.previa.descripcion
     "{{URL}}"         = & $enc $datos.url
