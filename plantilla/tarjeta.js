@@ -28,6 +28,28 @@ for (const parrafo of TARJETA.mensaje) {
   $("body").appendChild(p);
 }
 
+// Foto opcional (campo "foto"): el script la deja limpia y reducida como foto.jpg.
+// Aparece como polaroid al apagar las velas; tocándola se cierra.
+const polaroid = $("polaroid");
+let fotoTimer = null;
+if (TARJETA.foto) {
+  polaroid.hidden = false; // sigue invisible hasta tener la clase "visible"
+  $("polaroidImg").src = "foto.jpg";
+  $("polaroidImg").alt = "Foto de " + TARJETA.nombre + " con " + TARJETA.firma;
+  $("polaroidPie").textContent = TARJETA.pieFoto || "";
+  polaroid.addEventListener("click", ocultarFoto);
+}
+function mostrarFoto() {
+  polaroid.classList.add("visible");
+  card.classList.add("con-foto"); // atenúa la carta de atrás (estilos.css)
+  polaroid.focus({ preventScroll: true });
+}
+function ocultarFoto() {
+  clearTimeout(fotoTimer);
+  polaroid.classList.remove("visible");
+  card.classList.remove("con-foto");
+}
+
 // Velas: con "numero" (ej. 18) una vela por cifra; si no, "velas" velas normales.
 const candlesEl = $("candles");
 const cakeEl = $("cake");
@@ -75,6 +97,8 @@ function blowOut(candle) {
     cakeEl.classList.remove("lit");
     cakeEl.classList.add("celebrate"); // saltito del pastel (estilos.css)
     if (esNavidad) $("tree").classList.add("lit"); // se encienden las luces y la estrella
+    // la foto cae cuando el árbol ya terminó de encenderse (luces y estrella, ~1,5 s)
+    if (TARJETA.foto) fotoTimer = setTimeout(mostrarFoto, 1800);
   } else {
     wish.textContent = left === 1 ? "Queda 1 vela." : "Quedan " + left + " velas.";
   }
@@ -113,6 +137,7 @@ function openCard() {
 }
 function closeCard() {
   clearTimeout(openTimer);
+  ocultarFoto();
   card.classList.remove("open");
   if (conNieve) Nieve.start(); // la escena vuelve: la nieve sigue cayendo
   stopSong();

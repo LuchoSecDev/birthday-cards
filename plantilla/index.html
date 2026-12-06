@@ -7,6 +7,8 @@
      Van en el HTML (no en JS) porque WhatsApp y similares no ejecutan JavaScript. -->
 <title>{{TITULO}}</title>
 <meta name="description" content="{{DESCRIPCION}}">
+<!-- Tarjeta personal: que los buscadores no la indexen (WhatsApp sí muestra la vista previa) -->
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{URL}}/">
 <meta property="og:title" content="{{TITULO}}">
@@ -97,6 +99,13 @@
 
       <p class="eyebrow">Toca la tarjeta para cerrarla</p>
     </section>
+
+    <!-- Foto opcional (campo "foto"): polaroid que cae sobre la carta al apagar las velas -->
+    <button class="polaroid" id="polaroid" type="button" aria-label="Cerrar la foto" hidden>
+      <img id="polaroidImg" alt="">
+      <span class="polaroid-pie" id="polaroidPie"></span>
+      <span class="polaroid-cerrar">Toca para cerrar</span>
+    </button>
   </div>
 </main>
 

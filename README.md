@@ -60,6 +60,8 @@ El script valida el JSON y explica qué campo está mal antes de generar nada.
 | `velas` | De 1 a 9 velas normales |
 | `numero` | Opcional: velas con forma de número (ej. `18`, hasta 99). Si está, reemplaza a `velas` |
 | `final` | Opcional: qué pasa al apagar la última vela. `confeti` (por defecto) o `fuegos` (el fondo se oscurece, aparece un cielo estrellado y salen fuegos artificiales) |
+| `foto` | Opcional: ruta de una foto dentro de `personas/` (ej. `ana/foto.jpg`). Aparece como polaroid al apagar las velas. El script la reduce a 1000 px y le quita los datos ocultos de la cámara (EXIF, incluida la ubicación GPS) |
+| `pieFoto` | Opcional: texto escrito a mano bajo la foto |
 | `url` | Dirección donde se publicará, sin `/` final (la necesita la vista previa) |
 | `previa.titulo` / `previa.descripcion` | Textos que se ven al compartir el enlace |
 

@@ -84,6 +84,22 @@ $decoracion = if ($null -ne $datos.decoracion) { $datos.decoracion } else { "nin
 if ($decoracion -notin $decoraciones) {
     $errores += "'decoracion' debe ser uno de: $($decoraciones -join ', ')."
 }
+# Foto opcional: ruta relativa a personas\ (ej. "ana/foto.jpg"); solo JPG o PNG y sin
+# salir de personas\ (nada de "..\"), porque la ruta viene del JSON.
+$carpetaPersonas = [IO.Path]::GetFullPath((Join-Path $raiz "personas"))
+if ($null -ne $datos.foto) {
+    $origenFoto = if ($datos.foto -is [string]) { [IO.Path]::GetFullPath((Join-Path $carpetaPersonas $datos.foto)) } else { "" }
+    if (-not $origenFoto.StartsWith($carpetaPersonas + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+        $errores += "'foto' debe ser una ruta dentro de personas\ (ej. ana/foto.jpg)."
+    } elseif ($origenFoto -notmatch '\.(jpe?g|png)$') {
+        $errores += "'foto' debe ser un archivo .jpg, .jpeg o .png."
+    } elseif (-not (Test-Path $origenFoto)) {
+        $errores += "No existe la foto: $origenFoto"
+    }
+}
+if ($null -ne $datos.pieFoto -and -not ($datos.pieFoto -is [string])) {
+    $errores += "'pieFoto' debe ser un texto."
+}
 if ($datos.url -is [string] -and ($datos.url -notmatch '^https://[^/\s]+$')) {
     $errores += "'url' debe ser solo el dominio con https:// y sin / final (ej. https://ana.tudominio.com)."
 }
@@ -157,6 +173,39 @@ $icono = [regex]::Replace($icono, '\{\{([A-Z0-9_]+)\}\}', {
 })
 $favicon = Join-Path $salida "favicon.svg"
 [System.IO.File]::WriteAllText($favicon, $icono, $utf8SinBom)
+
+# ---------- 3c. Foto opcional (sitio\<persona>\foto.jpg) ----------
+# Se vuelve a dibujar en una imagen nueva: así sale más liviana (máx. 1000 px de lado,
+# JPEG calidad 82) y SIN los datos ocultos de la cámara (EXIF: modelo, fecha, a veces la
+# ubicación GPS), porque una imagen nueva no los copia. Antes se aplica el giro que el
+# celular guarda en esos datos, o la foto podría salir de lado.
+if ($null -ne $datos.foto) {
+    Add-Type -AssemblyName System.Drawing
+    $img = [System.Drawing.Image]::FromFile($origenFoto)
+    try {
+        if ($img.PropertyIdList -contains 0x0112) {
+            $giros = @{ 3 = "Rotate180FlipNone"; 6 = "Rotate90FlipNone"; 8 = "Rotate270FlipNone" }
+            $giro = $giros[[int]$img.GetPropertyItem(0x0112).Value[0]]
+            if ($giro) { $img.RotateFlip($giro) }
+        }
+        # 1.0 y no 1: con un entero, [Math]::Min elige la versión entera y 0.25 se vuelve 0
+        $escala = [Math]::Min(1.0, 1000.0 / [Math]::Max($img.Width, $img.Height))
+        $ancho = [int][Math]::Round($img.Width * $escala)
+        $alto = [int][Math]::Round($img.Height * $escala)
+        $limpia = New-Object System.Drawing.Bitmap $ancho, $alto
+        $g = [System.Drawing.Graphics]::FromImage($limpia)
+        $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $g.DrawImage($img, 0, 0, $ancho, $alto)
+        $g.Dispose()
+        $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq "image/jpeg"
+        $calidad = New-Object System.Drawing.Imaging.EncoderParameters 1
+        $calidad.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality, [long]82)
+        $limpia.Save((Join-Path $salida "foto.jpg"), $jpeg, $calidad)
+        $limpia.Dispose()
+    } finally {
+        $img.Dispose()
+    }
+}
 
 # ---------- 4. Imágenes PNG: vista previa e icono para iPhone ----------
 $navegadores = @(

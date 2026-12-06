@@ -614,8 +614,88 @@ body.fiesta #nightsky { opacity: 1; }
   .card.open .gift { bottom: 7%; }
   .card.open .gift-box, .card.open .gift-lid, .card.open .gift-bow { opacity: 0; }
   .gift-bow .bow-knot, .tree.lit .luz, .tree.lit .estrella { animation: none; }
+  /* foto: aparece en su sitio, sin caer */
+  .polaroid, .polaroid.visible { transform: translate(-50%, -50%) rotate(-3deg); transition: opacity 0.2s, visibility 0s; }
 }
 
+/* ---------- Foto opcional: polaroid ----------
+   Espera arriba de la tarjeta, girada e invisible; al apagar las velas (clase "visible")
+   cae sobre la carta con un pequeño rebote. Tocándola se cierra (vuelve a subir). */
+.polaroid {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 88%;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+  padding: 10px 10px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -170%) rotate(-18deg);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.6s ease-in, opacity 0.4s 0.2s, visibility 0s 0.6s;
+}
+.polaroid.visible {
+  transform: translate(-50%, -50%) rotate(-3deg);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.95s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.3s, visibility 0s;
+}
+.polaroid::before { /* cinta adhesiva semitransparente arriba */
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 74px;
+  height: 22px;
+  transform: translateX(-50%) rotate(3deg);
+  background: color-mix(in srgb, var(--marigold) 55%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 380px; /* una foto vertical no puede hacerla más alta que la tarjeta */
+  object-fit: cover;
+  border-radius: 1px;
+}
+.polaroid-pie {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+.polaroid-pie:empty { display: none; }
+.polaroid-cerrar {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.polaroid:focus-visible { outline: 3px solid var(--marigold); outline-offset: 4px; }
+/* Mientras se ve la foto, la carta de atrás se atenúa para que la foto sea el momento.
+   Es una capa encima (::after) y no un filter, para no pisar las transiciones de .inside. */
+.inside { position: relative; }
+.inside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: rgba(20, 10, 40, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.card.con-foto .inside::after { opacity: 1; }
 /* Pantallas bajas (celulares): todo un poco más compacto para caber sin reducir la escala.
    Va al final del archivo para ganar a las reglas generales de arriba. */
 @media (max-height: 760px) {
