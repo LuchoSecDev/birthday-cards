@@ -170,11 +170,19 @@ function drawCake(svg, opciones = {}) {
   el("ellipse", { cx: 130, cy: 12, rx: 64, ry: 9, fill: "url(#candleLight)", class: "candlelight" });
 }
 
-// Arbolito de Navidad (decoración "navidad"), en un <svg viewBox="0 0 80 150">.
-// Las luces (clase "luz") llevan --i para encenderse una tras otra y la estrella
-// (clase "estrella") brilla al final; las animaciones están en estilos.css.
+// Árbol de Navidad (decoración "navidad"), en un <svg viewBox="0 0 80 150">.
+// Se usa dos veces: el arbolito junto al pastel y el árbol grande de la portada "regalo",
+// por eso los degradados llevan el id del <svg> como prefijo (si se repitieran, el
+// navegador usaría siempre los del primero).
+//
+// Realismo: cuatro pisos de ramas que terminan en puntas, luz desde la izquierda
+// (degradado de verde claro a oscuro), sombra de cada piso sobre el de abajo, trazos
+// de agujas, nieve en las puntas, bolas con brillo y una estrella facetada de dos tonos.
+// Las luces (clase "luz", con --i para encenderse en orden) y la estrella (clase
+// "estrella") se animan desde estilos.css.
 function drawTree(svg) {
   const NS = "http://www.w3.org/2000/svg";
+  const id = svg.id || "arbol";
   const el = (tag, attrs, parent = svg) => {
     const node = document.createElementNS(NS, tag);
     for (const k in attrs) node.setAttribute(k, attrs[k]);
@@ -182,46 +190,115 @@ function drawTree(svg) {
     return node;
   };
 
-  el("rect", { x: 34, y: 128, width: 12, height: 18, rx: 2, class: "tronco" });
+  // ---------- Degradados ----------
+  const defs = el("defs", {});
+  const grad = (tag, nombre, stops, attrs = {}) => {
+    const g = el(tag, { id: `${id}-${nombre}`, ...attrs }, defs);
+    for (const [offset, color, opacity = 1] of stops) {
+      el("stop", { offset, style: `stop-color: ${color}; stop-opacity: ${opacity}` }, g);
+    }
+    return `url(#${id}-${nombre})`;
+  };
+  // Follaje: claro a la izquierda (de donde viene la luz), oscuro a la derecha
+  const follaje = grad("linearGradient", "follaje", [
+    [0, "color-mix(in srgb, var(--holly) 70%, #e8ffd8)"],
+    [0.45, "var(--holly)"],
+    [1, "var(--holly-deep)"]
+  ]);
+  const tronco = grad("linearGradient", "tronco", [
+    [0, "color-mix(in srgb, var(--trunk) 70%, white)"],
+    [1, "color-mix(in srgb, var(--trunk) 70%, black)"]
+  ]);
+  const bola = grad("radialGradient", "bola", [[0, "#fff", 0.75], [0.35, "#fff", 0], [1, "#000", 0.25]],
+    { cx: "0.35", cy: "0.3", r: "0.75" });
+  const brillo = grad("radialGradient", "brillo", [[0, "var(--flame)", 0.85], [1, "var(--flame)", 0]]);
 
-  // Tres pisos de follaje (de abajo arriba); la mitad izquierda más clara da volumen
+  // ---------- Tronco ----------
+  el("path", { d: "M35 126 L34 147 Q40 149 46 147 L45 126 Z", fill: tronco, class: "tronco-real" });
+
+  // ---------- Pisos de ramas (de abajo arriba: los de arriba tapan a los de abajo) ----------
+  // Cada piso: vértice arriba y borde inferior con "puntas" de ramas que caen un poco.
   const pisos = [
-    { top: 70, bottom: 132, half: 38 },
-    { top: 42, bottom: 98, half: 30 },
-    { top: 16, bottom: 66, half: 21 }
+    { top: 66, bottom: 132, half: 38, puntas: 7 },
+    { top: 46, bottom: 106, half: 31, puntas: 6 },
+    { top: 28, bottom: 80, half: 23, puntas: 5 },
+    { top: 14, bottom: 54, half: 15, puntas: 4 }
   ];
-  for (const p of pisos) {
-    el("path", { d: `M40 ${p.top} L${40 + p.half} ${p.bottom} Q40 ${p.bottom + 6} ${40 - p.half} ${p.bottom} Z`, class: "follaje-sombra" });
-    el("path", { d: `M40 ${p.top} L40 ${p.bottom + 3} Q${40 - p.half * 0.5} ${p.bottom + 4} ${40 - p.half} ${p.bottom} Z`, class: "follaje" });
+  function contorno({ top, bottom, half, puntas }, dy = 0) {
+    const y0 = top + dy, y1 = bottom + dy;
+    let d = `M40 ${y0} Q${40 + half * 0.45} ${y0 + (y1 - y0) * 0.55} ${40 + half} ${y1}`;
+    // borde de abajo, de derecha a izquierda: cada punta baja y vuelve a subir
+    const paso = (2 * half) / puntas;
+    for (let k = 0; k < puntas; k++) {
+      const xa = 40 + half - k * paso;
+      const xb = xa - paso;
+      d += ` Q${xa - paso * 0.5} ${y1 + 5} ${xb} ${y1 - (k === puntas - 1 ? 0 : 2.5)}`;
+    }
+    d += ` Q${40 - half * 0.45} ${y0 + (y1 - y0) * 0.55} 40 ${y0} Z`;
+    return d;
   }
-
-  // Guirnaldas doradas en diagonal
-  el("path", { d: "M20 120 Q44 118 66 104", class: "guirnalda" });
-  el("path", { d: "M24 88 Q42 86 58 76", class: "guirnalda" });
-  el("path", { d: "M30 58 Q42 56 52 48", class: "guirnalda" });
-
-  // Bolas fijas
-  for (const [x, y, c] of [[30, 112, ""], [56, 122, "b2"], [46, 92, "b3"], [28, 80, "b2"], [52, 64, ""], [36, 50, "b3"]]) {
-    el("circle", { cx: x, cy: y, r: 3.4, class: `bola ${c}` });
-  }
-
-  // Luces, numeradas de abajo arriba para encenderse en ese orden
-  const luces = [
-    [18, 128], [32, 124], [46, 120], [60, 112], [70, 106],
-    [24, 96], [38, 90], [50, 84], [60, 78],
-    [30, 64], [42, 58], [50, 52],
-    [36, 38], [44, 32]
-  ];
-  luces.forEach(([x, y], i) => {
-    el("circle", { cx: x, cy: y, r: 2.2, class: `luz c${(i % 3) + 1}`, style: `--i: ${i}` });
+  pisos.forEach((p, i) => {
+    el("path", { d: contorno(p), fill: follaje });
+    // agujas: trazos cortos y oscuros en diagonal, repartidos por el piso
+    for (let k = 0; k < 4 + i; k++) {
+      const t = (k + 1) / (5 + i);
+      const y = p.top + (p.bottom - p.top) * (0.35 + 0.55 * t);
+      const ancho = p.half * ((y - p.top) / (p.bottom - p.top)) * 0.8;
+      const x = 40 + (k % 2 ? 1 : -1) * ancho * (0.3 + 0.5 * ((k * 37) % 10) / 10);
+      el("path", { d: `M${x} ${y} l${k % 2 ? 3 : -3} 3`, class: "aguja" });
+    }
+    // nieve en algunas puntas
+    const paso = (2 * p.half) / p.puntas;
+    for (let k = 0; k < p.puntas; k += 2) {
+      const x = 40 + p.half - k * paso - paso * 0.5;
+      el("ellipse", { cx: x, cy: p.bottom + 2.6, rx: paso * 0.28, ry: 1.3, class: "nieve-rama" });
+    }
+    // sombra que el piso de arriba (el siguiente de la lista) proyecta sobre este:
+    // su misma silueta, corrida hacia abajo; luego ese piso se dibuja encima
+    const siguiente = pisos[i + 1];
+    if (siguiente) el("path", { d: contorno(siguiente, 4), class: "sombra-piso" });
   });
 
-  // Estrella de 5 puntas en la punta
-  const puntas = [];
-  for (let k = 0; k < 10; k++) {
-    const r = k % 2 === 0 ? 9 : 4;
-    const a = -Math.PI / 2 + (k * Math.PI) / 5;
-    puntas.push(`${(40 + r * Math.cos(a)).toFixed(1)},${(12 + r * Math.sin(a)).toFixed(1)}`);
+  // ---------- Guirnaldas doradas ----------
+  el("path", { d: "M8 118 Q40 128 70 112", class: "guirnalda" });
+  el("path", { d: "M14 94 Q40 102 64 88", class: "guirnalda" });
+  el("path", { d: "M22 70 Q40 76 57 65", class: "guirnalda" });
+  el("path", { d: "M30 48 Q40 52 50 45", class: "guirnalda" });
+
+  // ---------- Bolas con brillo ----------
+  for (const [x, y, c] of [[24, 112, ""], [56, 120, "b2"], [44, 96, "b3"], [24, 86, "b2"],
+                           [54, 78, ""], [34, 66, "b3"], [48, 52, "b2"], [30, 104, "b3"]]) {
+    el("circle", { cx: x, cy: y, r: 3.3, class: `bola ${c}` });
+    el("circle", { cx: x, cy: y, r: 3.3, fill: bola });
+    el("rect", { x: x - 1, y: y - 4.6, width: 2, height: 1.6, class: "bola-gancho" });
   }
-  el("polygon", { points: puntas.join(" "), class: "estrella" });
+
+  // ---------- Luces (de abajo arriba, en ese orden se encienden) ----------
+  const luces = [
+    [14, 120], [28, 124], [44, 124], [58, 118], [68, 113],
+    [20, 97], [34, 100], [48, 98], [60, 91],
+    [26, 73], [38, 75], [50, 70],
+    [34, 50], [44, 49], [40, 36]
+  ];
+  luces.forEach(([x, y], i) => {
+    el("circle", { cx: x, cy: y, r: 2, class: `luz c${(i % 3) + 1}`, style: `--i: ${i}` });
+  });
+
+  // ---------- Estrella facetada ----------
+  // Cada punta se parte en dos triángulos (centro, punta, vértice interior): uno claro y
+  // otro oscuro, como si la luz llegara de la izquierda. Encima, un halo de luz.
+  const cx = 40, cy = 11, R = 9.5, r = 4;
+  const g = el("g", { class: "estrella" });
+  el("circle", { cx, cy, r: 15, fill: brillo, class: "estrella-halo" }, g);
+  const punto = (k, rad) => {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5;
+    return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  };
+  for (let k = 0; k < 10; k += 2) {
+    const [px, py] = punto(k, R);
+    const [ax, ay] = punto(k - 1, r);
+    const [bx, by] = punto(k + 1, r);
+    el("polygon", { points: `${cx},${cy} ${ax},${ay} ${px},${py}`, class: "faceta-clara" }, g);
+    el("polygon", { points: `${cx},${cy} ${px},${py} ${bx},${by}`, class: "faceta-oscura" }, g);
+  }
 }

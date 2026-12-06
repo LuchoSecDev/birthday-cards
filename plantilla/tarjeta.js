@@ -10,8 +10,6 @@ if (!TARJETA) {
 const $ = (id) => document.getElementById(id);
 const card = $("card");
 const cover = $("cover");
-const actions = $("actions");
-const blowAllBtn = $("blowAll");
 const wish = $("wish");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -57,7 +55,6 @@ function buildCandles() {
   }
   wish.textContent = "Toca cada vela para apagarla.";
   wish.classList.remove("done");
-  blowAllBtn.disabled = false;
   cakeEl.classList.add("lit"); // velas encendidas: su luz se refleja en el glaseado
   cakeEl.classList.remove("celebrate");
   $("tree").classList.remove("lit"); // el arbolito vuelve a quedar apagado
@@ -78,7 +75,6 @@ function blowOut(candle) {
     cakeEl.classList.remove("lit");
     cakeEl.classList.add("celebrate"); // saltito del pastel (estilos.css)
     if (esNavidad) $("tree").classList.add("lit"); // se encienden las luces y la estrella
-    actions.hidden = true; // ya no quedan velas: "Soplar todas" desaparece
   } else {
     wish.textContent = left === 1 ? "Queda 1 vela." : "Quedan " + left + " velas.";
   }
@@ -110,8 +106,6 @@ function openCard() {
   card.classList.add("open");
   playSong();
   openTimer = setTimeout(() => {
-    // Solo mostrar "Soplar todas" si queda alguna vela encendida
-    actions.hidden = !candlesEl.querySelector(".candle:not(.out)");
     const first = candlesEl.querySelector(".candle");
     if (first) first.focus({ preventScroll: true });
     if (conNieve) Nieve.stop(); // la escena ya no se ve: no gastar batería dibujando nieve
@@ -120,7 +114,6 @@ function openCard() {
 function closeCard() {
   clearTimeout(openTimer);
   card.classList.remove("open");
-  actions.hidden = true;
   if (conNieve) Nieve.start(); // la escena vuelve: la nieve sigue cayendo
   stopSong();
   Fuegos.stop(); // si estaba la noche de fuegos, el fondo vuelve a la normalidad
@@ -137,12 +130,6 @@ $("inside").addEventListener("click", (e) => {
 // Con teclado: Escape cierra.
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && card.classList.contains("open")) closeCard();
-});
-blowAllBtn.addEventListener("click", () => {
-  blowAllBtn.disabled = true; // evita una segunda tanda mientras se apagan
-  candlesEl.querySelectorAll(".candle:not(.out)").forEach((c, i) => {
-    setTimeout(() => blowOut(c), i * 120);
-  });
 });
 
 // Canción (sintetizada con Web Audio). Los navegadores solo dejan sonar audio
@@ -400,3 +387,25 @@ if (conNieve) {
   Nieve.start($("snow"));
 }
 buildCandles();
+
+// Que la tarjeta quepa entera en la pantalla, sin scroll vertical ni horizontal.
+// Si (aun con el diseño compacto de pantallas bajas) es más alta o más ancha que el
+// espacio libre, se reduce con --fit (transform: scale en .stage, ver estilos.css).
+// offsetWidth/offsetHeight miden el tamaño sin escalar, así que el cálculo no se
+// retroalimenta. Se recalcula al girar el celular, al cambiar el tamaño y al cargar
+// las fuentes (que cambian el alto del texto).
+function ajustarTamano() {
+  const stage = document.querySelector(".stage");
+  const raiz = getComputedStyle(document.documentElement);
+  const cuerpo = getComputedStyle(document.body);
+  const libreAlto = innerHeight
+    - parseFloat(raiz.paddingTop) - parseFloat(raiz.paddingBottom)       // muesca del celular
+    - parseFloat(cuerpo.paddingTop) - parseFloat(cuerpo.paddingBottom);
+  const libreAncho = innerWidth - parseFloat(cuerpo.paddingLeft) - parseFloat(cuerpo.paddingRight);
+  const fit = Math.min(1, libreAlto / stage.offsetHeight, libreAncho / stage.offsetWidth);
+  stage.style.setProperty("--fit", fit.toFixed(3));
+}
+addEventListener("resize", ajustarTamano);
+new ResizeObserver(ajustarTamano).observe(card);
+document.fonts.ready.then(ajustarTamano);
+ajustarTamano();

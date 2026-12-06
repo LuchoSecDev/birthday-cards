@@ -85,9 +85,10 @@ const Nieve = (() => {
 
   function medir() {
     const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    ancho = rect.width;
-    alto = rect.height;
+    // clientWidth/Height: tamaño sin la reducción de escala de la tarjeta (--fit),
+    // que es en el que se dibuja; getBoundingClientRect daría el tamaño ya reducido.
+    ancho = canvas.clientWidth;
+    alto = canvas.clientHeight;
     canvas.width = Math.round(ancho * dpr);
     canvas.height = Math.round(alto * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
