@@ -5,7 +5,10 @@
 <!-- Plantilla de la imagen de vista previa (og.png, 1200x630) que muestran WhatsApp,
      Telegram, etc. al compartir el enlace. No se publica: preparar-sitio.ps1 la copia
      junto a datos.js, la fotografía con Chrome sin ventana y la borra.
-     Usa los mismos colores (tokens.css) y el mismo pastel (pastel.js) que la tarjeta. -->
+     Usa los mismos colores (tokens.css) y el mismo pastel (pastel.js) que la tarjeta.
+     Composición centrada a propósito: WhatsApp a veces muestra solo un recorte cuadrado
+     del centro (630x630), así que título, pastel y nombre caben en ese cuadrado. -->
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Gochi+Hand&family=Shrikhand&display=block">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="pastel.css">
@@ -18,52 +21,44 @@
       var(--accent);
     box-shadow: inset 0 0 0 22px var(--accent), inset 0 0 0 26px var(--paper);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 430px;
-    align-items: center;
-    gap: 24px;
-    padding: 0 64px;
+    justify-items: center;
+    align-content: center;
+    gap: 10px;
     box-sizing: border-box;
     font-family: var(--font-body);
-  }
-  .text {
-    background: var(--accent);
-    padding: 34px 36px;
-    border-radius: 8px;
     color: var(--paper);
+    text-align: center;
+  }
+  /* El fondo de puntos se tapa detrás del texto para que se lea bien */
+  h1, .to {
+    margin: 0;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--accent);
   }
   h1 {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 80px;
-    line-height: 1.02;
-    margin: 0;
-    text-shadow: 5px 5px 0 var(--accent-deep);
+    font-size: 52px; /* deja margen dentro del recorte cuadrado de 630 px */
+    line-height: 1.25;
+    text-shadow: 4px 4px 0 var(--accent-deep);
   }
   .to {
     font-family: var(--font-hand);
-    font-size: 54px;
-    margin: 18px 0 0;
-  }
-  .hint {
-    display: inline-block;
-    margin-top: 22px;
-    padding: 12px 24px;
-    border-radius: 999px;
-    background: var(--marigold);
-    color: var(--ink);
-    font-size: 26px;
-    font-weight: 600;
+    font-size: 50px;
+    line-height: 1.2;
+    color: var(--marigold);
   }
   .plate-bg {
     background: var(--paper);
     border-radius: 50%;
-    width: 430px;
-    height: 430px;
+    width: 360px;
+    height: 360px;
     display: grid;
     place-items: center;
-    box-shadow: 0 18px 0 rgba(0, 0, 0, 0.12);
+    box-shadow: 0 14px 0 rgba(0, 0, 0, 0.12);
   }
-  .cake { width: 340px; height: auto; }
+  .cake { width: 290px; height: auto; }
   /* velas dibujadas en SVG (en la tarjeta son botones HTML) */
   .cake .wax    { fill: url(#stripes); }
   .cake .wick   { fill: var(--ink); }
@@ -83,15 +78,12 @@
 </style>
 </head>
 <body>
-  <div class="text">
-    <h1>¡Feliz cumpleaños!</h1>
-    <p class="to" id="to"></p>
-    <span class="hint">Ábrela y sopla las velas</span>
-  </div>
+  <h1>¡Feliz cumpleaños!</h1>
   <div class="plate-bg">
     <!-- viewBox con 70 unidades extra arriba para las velas -->
     <svg class="cake" id="cake" viewBox="0 -70 260 220"></svg>
   </div>
+  <p class="to" id="to"></p>
 
 <script src="datos.js"></script>
 <script src="pastel.js"></script>
@@ -100,10 +92,6 @@
   // El tema va primero: los colores que se leen más abajo dependen de él.
   document.documentElement.dataset.tema = datos.tema || "coral";
   document.getElementById("to").textContent = "para " + datos.nombre;
-
-  if (datos.portada === "regalo") {
-    document.querySelector(".hint").textContent = "Abre tu regalo y sopla las velas";
-  }
 
   const svg = document.getElementById("cake");
   drawCake(svg, { decoracion: datos.decoracion });
