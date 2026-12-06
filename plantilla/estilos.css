@@ -87,7 +87,16 @@ body {
 .tree .aguja        { fill: none; stroke: var(--holly-deep); stroke-width: 0.8; stroke-linecap: round; opacity: 0.55; }
 .tree .nieve-rama   { fill: var(--paper); opacity: 0.85; }
 .tree .sombra-piso  { fill: #000; opacity: 0.16; }
-.tree .guirnalda    { fill: none; stroke: var(--marigold); stroke-width: 1.2; opacity: 0.75; }
+/* Guirnalda: un cordón fino y oscuro y, encima, cuentas doradas (trazo punteado con
+   extremos redondos: cada "punto" del trazo se dibuja como una bolita) */
+.tree .guirnalda-cordon  { fill: none; stroke: color-mix(in srgb, var(--marigold) 60%, black); stroke-width: 0.7; }
+.tree .guirnalda-cuentas {
+  fill: none;
+  stroke: var(--marigold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 2.9;
+}
 .tree .bola         { fill: var(--accent); }
 .tree .bola.b2      { fill: var(--marigold); }
 .tree .bola.b3      { fill: var(--paper); }
@@ -109,14 +118,15 @@ body {
   transition-delay: calc(var(--i) * 110ms); /* se encienden una tras otra, de abajo arriba */
   animation: twinkle 1.1s ease-in-out calc(var(--i) * 110ms + 0.9s) infinite alternate;
 }
-.tree.lit .luz.c1 { fill: var(--flame); filter: drop-shadow(0 0 2px var(--flame)); }
-.tree.lit .luz.c2 { fill: var(--paper); filter: drop-shadow(0 0 2px var(--paper)); }
-.tree.lit .luz.c3 { fill: var(--mint);  filter: drop-shadow(0 0 2px var(--mint)); }
+/* Encendidas: color intenso y doble resplandor (uno corto y fuerte, otro amplio y suave) */
+.tree.lit .luz.c1 { fill: #fff3c4;      filter: drop-shadow(0 0 1.5px var(--flame)) drop-shadow(0 0 4px var(--flame)); }
+.tree.lit .luz.c2 { fill: #ffffff;      filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px #fff); }
+.tree.lit .luz.c3 { fill: var(--paper); filter: drop-shadow(0 0 1.5px var(--mint)) drop-shadow(0 0 4px var(--mint)); }
 .tree.lit .estrella {
   /* la estrella se enciende al final, cuando ya están todas las luces, y late suave */
   animation: star 2.6s ease-in-out 1.5s infinite;
 }
-@keyframes twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes twinkle { from { opacity: 0.75; } to { opacity: 1; } } /* titila sin apagarse tanto */
 @keyframes star {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.1); }

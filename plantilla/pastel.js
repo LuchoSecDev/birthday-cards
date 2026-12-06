@@ -259,11 +259,36 @@ function drawTree(svg) {
     if (siguiente) el("path", { d: contorno(siguiente, 4), class: "sombra-piso" });
   });
 
-  // ---------- Guirnaldas doradas ----------
-  el("path", { d: "M8 118 Q40 128 70 112", class: "guirnalda" });
-  el("path", { d: "M14 94 Q40 102 64 88", class: "guirnalda" });
-  el("path", { d: "M22 70 Q40 76 57 65", class: "guirnalda" });
-  el("path", { d: "M30 48 Q40 52 50 45", class: "guirnalda" });
+  // ---------- Guirnaldas de cuentas doradas ----------
+  // Cada vuelta va de un borde del árbol al otro (más alta a la derecha, como si subiera
+  // en espiral) y cae un poco al centro, que es el frente del cono. Se recorta con la
+  // silueta del árbol para que nunca se salga de él.
+  const silueta = el("clipPath", { id: `${id}-silueta` }, defs);
+  pisos.forEach((p) => el("path", { d: contorno(p) }, silueta));
+
+  // medio ancho del árbol a la altura y (el piso más ancho que pasa por ahí)
+  const medioAncho = (y) => Math.max(0, ...pisos
+    .filter((p) => y >= p.top && y <= p.bottom)
+    .map((p) => p.half * ((y - p.top) / (p.bottom - p.top))));
+
+  // [altura a la izquierda, altura a la derecha], de abajo arriba
+  const vueltas = [[124, 112], [100, 89], [77, 66], [54, 46]];
+  const curvas = vueltas.map(([yIzq, yDer]) => {
+    const p0 = [40 - medioAncho(yIzq) * 0.95, yIzq];
+    const p2 = [40 + medioAncho(yDer) * 0.95, yDer];
+    const p1 = [40, Math.max(yIzq, yDer) + 8]; // la caída al frente
+    return { p0, p1, p2 };
+  });
+  // punto de una curva cuadrática en t (0..1)
+  const enCurva = ({ p0, p1, p2 }, t) => [0, 1].map((k) =>
+    (1 - t) ** 2 * p0[k] + 2 * (1 - t) * t * p1[k] + t ** 2 * p2[k]);
+
+  const guirnaldas = el("g", { "clip-path": `url(#${id}-silueta)` });
+  for (const c of curvas) {
+    const d = `M${c.p0[0]} ${c.p0[1]} Q${c.p1[0]} ${c.p1[1]} ${c.p2[0]} ${c.p2[1]}`;
+    el("path", { d, class: "guirnalda-cordon" }, guirnaldas);  // el hilo
+    el("path", { d, class: "guirnalda-cuentas" }, guirnaldas); // las cuentas (trazo punteado redondo)
+  }
 
   // ---------- Bolas con brillo ----------
   for (const [x, y, c] of [[24, 112, ""], [56, 120, "b2"], [44, 96, "b3"], [24, 86, "b2"],
@@ -273,16 +298,21 @@ function drawTree(svg) {
     el("rect", { x: x - 1, y: y - 4.6, width: 2, height: 1.6, class: "bola-gancho" });
   }
 
-  // ---------- Luces (de abajo arriba, en ese orden se encienden) ----------
-  const luces = [
-    [14, 120], [28, 124], [44, 124], [58, 118], [68, 113],
-    [20, 97], [34, 100], [48, 98], [60, 91],
-    [26, 73], [38, 75], [50, 70],
-    [34, 50], [44, 49], [40, 36]
-  ];
-  luces.forEach(([x, y], i) => {
-    el("circle", { cx: x, cy: y, r: 2, class: `luz c${(i % 3) + 1}`, style: `--i: ${i}` });
+  // ---------- Luces colgadas de las guirnaldas ----------
+  // Repartidas a lo largo de cada vuelta, de abajo arriba y de izquierda a derecha:
+  // en ese orden se encienden (--i). Más luces en las vueltas largas de abajo.
+  const porVuelta = [6, 5, 4, 3];
+  let i = 0;
+  curvas.forEach((c, v) => {
+    const n = porVuelta[v];
+    for (let k = 0; k < n; k++) {
+      const [x, y] = enCurva(c, 0.12 + (0.76 * k) / (n - 1));
+      el("circle", { cx: x, cy: y + 1.2, r: 2.3, class: `luz c${(i % 3) + 1}`, style: `--i: ${i}` });
+      i++;
+    }
   });
+  // una más justo debajo de la estrella
+  el("circle", { cx: 40, cy: 30, r: 2.1, class: `luz c${(i % 3) + 1}`, style: `--i: ${i}` });
 
   // ---------- Estrella facetada ----------
   // Cada punta se parte en dos triángulos (centro, punta, vértice interior): uno claro y
