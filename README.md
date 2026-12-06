@@ -16,6 +16,7 @@ plantilla/          código y diseño, igual para todas las personas
   pastel.js         dibujo del pastel (lo comparten la tarjeta y la vista previa)
   tarjeta.js        abrir/cerrar, velas, confeti, vibración, canción
   fuegos.js         final "fuegos": cielo estrellado y fuegos artificiales
+  nieve.js          copos de nieve de la portada "regalo" navideña
   og.html           plantilla de la imagen de vista previa (og.png, 1200x630)
   favicon.svg       icono de la pestaña (pastel); el script le pone los colores del
                     tema y genera apple-touch-icon.png (180x180) para Safari/iPhone
@@ -53,7 +54,8 @@ El script valida el JSON y explica qué campo está mal antes de generar nada.
 | `mensaje` | Lista de párrafos (admite emojis) |
 | `firma` | Firma al final |
 | `tema` | Opcional: `coral` (por defecto), `azul` o `morado`. Los temas viven en `plantilla/tokens.css` |
-| `portada` | Opcional: cómo se abre. `libro` (por defecto, la portada gira) o `regalo` (caja con lazo: el lazo se deshace, la tapa sale volando) |
+| `portada` | Opcional: cómo se abre. `libro` (por defecto, la portada gira) o `regalo` (escena nocturna con el regalo en la base del árbol y nieve cayendo; al tocar, el regalo se acerca, se abre y sale la carta) |
+| `cancion` | Opcional: música al abrir. `cumpleanos` (por defecto, "Cumpleaños feliz") o `navidad` ("Jingle Bells" con campanitas y cascabeles) |
 | `decoracion` | Opcional: `ninguna` (por defecto) o `navidad` (acebo en el pastel y un arbolito cuyas luces y estrella se encienden al soplar) |
 | `velas` | De 1 a 9 velas normales |
 | `numero` | Opcional: velas con forma de número (ej. `18`, hasta 99). Si está, reemplaza a `velas` |

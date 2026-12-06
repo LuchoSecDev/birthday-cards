@@ -97,23 +97,31 @@ function vibrate() {
 
 // Abrir / cerrar
 // Cuánto tarda en cerrarse la portada (igual que sus transiciones en estilos.css):
-// el libro gira en 1,1 s; el regalo se rearma (caja, tapa, lazo) en unos 1,3 s.
-const TURN_MS = reduceMotion ? 200 : esRegalo ? 1400 : 1100;
+// el libro gira en 1,1 s; el regalo (carta, caja, tapa, lazo, regreso a la base) en ~1,35 s.
+const TURN_MS = reduceMotion ? 200 : esRegalo ? 1500 : 1100;
 let resetTimer = null;
+// Cuándo ya se ve el interior: el libro al terminar de girar; con el regalo, cuando la
+// carta salió de la caja (ver retrasos en estilos.css).
+const INTERIOR_MS = reduceMotion ? 50 : esRegalo ? 1300 : 900;
+const conNieve = esRegalo && esNavidad;
+let openTimer = null;
 function openCard() {
   clearTimeout(resetTimer);
   card.classList.add("open");
   playSong();
-  // Solo mostrar "Soplar todas" si queda alguna vela encendida
-  actions.hidden = !candlesEl.querySelector(".candle:not(.out)");
-  setTimeout(() => {
+  openTimer = setTimeout(() => {
+    // Solo mostrar "Soplar todas" si queda alguna vela encendida
+    actions.hidden = !candlesEl.querySelector(".candle:not(.out)");
     const first = candlesEl.querySelector(".candle");
     if (first) first.focus({ preventScroll: true });
-  }, reduceMotion ? 50 : 900);
+    if (conNieve) Nieve.stop(); // la escena ya no se ve: no gastar batería dibujando nieve
+  }, INTERIOR_MS);
 }
 function closeCard() {
+  clearTimeout(openTimer);
   card.classList.remove("open");
   actions.hidden = true;
+  if (conNieve) Nieve.start(); // la escena vuelve: la nieve sigue cayendo
   stopSong();
   Fuegos.stop(); // si estaba la noche de fuegos, el fondo vuelve a la normalidad
   cover.focus({ preventScroll: true });
@@ -154,6 +162,88 @@ function stopSong() {
   }
 }
 
+// Frecuencias (Hz) de las notas que usan las canciones
+const NOTAS = {
+  G4: 392, A4: 440, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+};
+
+// Canciones (campo "cancion" del JSON). Ambas son de dominio público.
+// melodia: [nota, duración en pulsos]; pulso: segundos por pulso.
+const CANCIONES = {
+  // "Cumpleaños feliz"
+  cumpleanos: {
+    pulso: 0.42,
+    timbre: "suave",
+    melodia: [
+      ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
+      ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
+      ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 2],
+      ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 2.5]
+    ]
+  },
+  // "Jingle Bells" (estribillo, J. L. Pierpont, 1857), con campanitas y cascabeles
+  navidad: {
+    pulso: 0.3,
+    timbre: "campana",
+    cascabeles: true,
+    melodia: [
+      ["E5", 1], ["E5", 1], ["E5", 2], ["E5", 1], ["E5", 1], ["E5", 2],
+      ["E5", 1], ["G5", 1], ["C5", 1.5], ["D5", .5], ["E5", 4],
+      ["F5", 1], ["F5", 1], ["F5", 1.5], ["F5", .5], ["F5", 1], ["E5", 1], ["E5", 1], ["E5", .5], ["E5", .5],
+      ["E5", 1], ["D5", 1], ["D5", 1], ["E5", 1], ["D5", 2], ["G5", 2],
+      ["E5", 1], ["E5", 1], ["E5", 2], ["E5", 1], ["E5", 1], ["E5", 2],
+      ["E5", 1], ["G5", 1], ["C5", 1.5], ["D5", .5], ["E5", 4],
+      ["F5", 1], ["F5", 1], ["F5", 1.5], ["F5", .5], ["F5", 1], ["E5", 1], ["E5", 1], ["E5", .5], ["E5", .5],
+      ["G5", 1], ["G5", 1], ["F5", 1], ["D5", 1], ["C5", 4]
+    ]
+  }
+};
+
+// 1 s de ruido blanco, se crea una vez: lo usan los cascabeles y los fuegos
+let noiseBuffer = null;
+function getNoise() {
+  if (!noiseBuffer) {
+    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}
+
+// Una nota. "suave": triángulo (la de siempre). "campana": tono puro más su octava,
+// que se apaga rápido, como una campanita.
+function nota(freq, t, len, timbre) {
+  const parciales = timbre === "campana" ? [[1, 0.2], [2, 0.07]] : [[1, 0.22]];
+  for (const [mult, vol] of parciales) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = timbre === "campana" ? "sine" : "triangle";
+    osc.frequency.value = freq * mult;
+    const fin = timbre === "campana" ? Math.min(len * 0.95, 0.9) : len * 0.95;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + fin);
+    osc.connect(gain).connect(master);
+    osc.start(t);
+    osc.stop(t + len);
+  }
+}
+
+// Cascabeles de trineo: un chasquido agudo y corto de ruido
+function cascabel(t, vol) {
+  const src = audioCtx.createBufferSource();
+  src.buffer = getNoise();
+  const filtro = audioCtx.createBiquadFilter();
+  filtro.type = "highpass";
+  filtro.frequency.value = 7000;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  src.connect(filtro).connect(gain).connect(master);
+  src.start(t, Math.random() * 0.8, 0.1);
+}
+
 function playSong() {
   stopSong();
   try {
@@ -164,28 +254,19 @@ function playSong() {
   }
   master = audioCtx.createGain();
   master.connect(audioCtx.destination);
-  const N = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
-  const melody = [
-    ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
-    ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
-    ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 2],
-    ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 2.5]
-  ];
-  const beat = 0.42;
-  let t = audioCtx.currentTime + 0.05;
-  for (const [note, dur] of melody) {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = N[note];
-    const len = dur * beat;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + len * 0.95);
-    osc.connect(gain).connect(master);
-    osc.start(t);
-    osc.stop(t + len);
+  const cancion = CANCIONES[TARJETA.cancion] || CANCIONES.cumpleanos;
+  const inicio = audioCtx.currentTime + 0.05;
+  let t = inicio;
+  for (const [n, dur] of cancion.melodia) {
+    const len = dur * cancion.pulso;
+    nota(NOTAS[n], t, len, cancion.timbre);
     t += len;
+  }
+  if (cancion.cascabeles) {
+    // en cada pulso, más fuerte en el primero y tercero de cada compás
+    for (let p = 0, tp = inicio; tp < t; p++, tp += cancion.pulso) {
+      cascabel(tp, p % 2 === 0 ? 0.05 : 0.03);
+    }
   }
   songTimer = setTimeout(stopSong, (t - audioCtx.currentTime) * 1000);
 }
@@ -195,7 +276,6 @@ function playSong() {
 // Las notas de la canción llegan a 0.22, así que 0.07 queda claramente por debajo.
 const BOOM_VOL_CON_CANCION = 0.07;
 const BOOM_VOL_SOLO = 0.45;
-let noiseBuffer = null; // 1 s de ruido blanco, se crea una vez y se reutiliza
 
 function playBoom(posX) {
   try {
@@ -203,11 +283,7 @@ function playBoom(posX) {
   } catch (e) {
     return; // sin Web Audio: fuegos sin sonido
   }
-  if (!noiseBuffer) {
-    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  }
+  const noise = getNoise();
   const vol = (master ? BOOM_VOL_CON_CANCION : BOOM_VOL_SOLO) * (0.75 + Math.random() * 0.5);
   const t = audioCtx.currentTime;
 
@@ -229,7 +305,7 @@ function playBoom(posX) {
 
   // 2. Estruendo: ruido que se oscurece y se apaga
   const boom = audioCtx.createBufferSource();
-  boom.buffer = noiseBuffer;
+  boom.buffer = noise;
   const filter = audioCtx.createBiquadFilter();
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(2200, t);
@@ -247,7 +323,7 @@ function playBoom(posX) {
     for (let i = 0; i < 10; i++) {
       const at = t + 0.3 + Math.random() * 0.7;
       const crackle = audioCtx.createBufferSource();
-      crackle.buffer = noiseBuffer;
+      crackle.buffer = noise;
       const high = audioCtx.createBiquadFilter();
       high.type = "highpass";
       high.frequency.value = 3000;
@@ -319,4 +395,8 @@ function tick() {
 
 drawCake($("cake"), { decoracion: TARJETA.decoracion });
 if (esNavidad) drawTree($("tree"));
+if (conNieve) {
+  drawTree($("treeBig")); // el árbol grande de la portada, siempre encendido
+  Nieve.start($("snow"));
+}
 buildCandles();

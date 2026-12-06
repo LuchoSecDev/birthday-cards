@@ -45,8 +45,17 @@
       </span>
       <span class="cover-face cover-back" aria-hidden="true"></span>
 
-      <!-- Portada "regalo" (campo "portada" del JSON): caja con tapa, lazo y etiqueta.
-           Al abrir, el lazo se deshace, la tapa sale volando y la caja se desvanece. -->
+      <!-- Portada "regalo" (campo "portada" del JSON): escena con un árbol grande y el
+           regalo en su base. Al abrir, el regalo avanza y se agranda, se abre y sale la carta. -->
+      <span class="gift-scene" aria-hidden="true">
+        <span class="scene-title">¡Feliz cumpleaños!</span>
+        <span class="scene-to" data-para></span>
+        <svg class="tree tree-big lit" id="treeBig" viewBox="0 0 80 150"></svg>
+        <span class="scene-ground"></span>
+        <!-- Copos de nieve (nieve.js); delante del árbol para dar profundidad -->
+        <canvas class="scene-snow" id="snow"></canvas>
+        <span class="gift-hint">Toca el regalo</span>
+      </span>
       <span class="gift" aria-hidden="true">
         <span class="gift-box"></span>
         <span class="gift-lid"></span>
@@ -61,11 +70,6 @@
             <rect class="bow-center" x="52" y="26" width="16" height="14" rx="5"/>
           </g>
         </svg>
-        <span class="gift-tag">
-          <span class="gift-tag-title">¡Feliz cumpleaños!</span>
-          <span class="gift-tag-to" data-para></span>
-        </span>
-        <span class="gift-hint">Toca para abrir</span>
       </span>
     </button>
 
@@ -101,10 +105,11 @@
 </main>
 
 <!-- Orden importante: datos.js define window.TARJETA, pastel.js define drawCake() y
-     fuegos.js define Fuegos; tarjeta.js usa los tres. -->
+     drawTree(), fuegos.js define Fuegos y nieve.js define Nieve; tarjeta.js los usa. -->
 <script src="datos.js"></script>
 <script src="pastel.js"></script>
 <script src="fuegos.js"></script>
+<script src="nieve.js"></script>
 <script src="tarjeta.js"></script>
 </body>
 </html>

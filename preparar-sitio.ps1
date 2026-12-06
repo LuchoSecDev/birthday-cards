@@ -74,6 +74,11 @@ $portada = if ($null -ne $datos.portada) { $datos.portada } else { "libro" }
 if ($portada -notin $portadas) {
     $errores += "'portada' debe ser uno de: $($portadas -join ', ')."
 }
+# Canción al abrir (las define CANCIONES en plantilla\tarjeta.js)
+$canciones = "cumpleanos", "navidad"
+if ($null -ne $datos.cancion -and $datos.cancion -notin $canciones) {
+    $errores += "'cancion' debe ser uno de: $($canciones -join ', ')."
+}
 $decoraciones = "ninguna", "navidad"
 $decoracion = if ($null -ne $datos.decoracion) { $datos.decoracion } else { "ninguna" }
 if ($decoracion -notin $decoraciones) {
@@ -96,7 +101,7 @@ if ($errores.Count -gt 0) {
 if (Test-Path $salida) { Remove-Item -Recurse -Force $salida }
 New-Item -ItemType Directory -Force $salida | Out-Null
 
-foreach ($archivo in "tokens.css", "pastel.css", "estilos.css", "pastel.js", "fuegos.js", "tarjeta.js") {
+foreach ($archivo in "tokens.css", "pastel.css", "estilos.css", "pastel.js", "fuegos.js", "nieve.js", "tarjeta.js") {
     Copy-Item (Join-Path $plantilla $archivo) $salida
 }
 
