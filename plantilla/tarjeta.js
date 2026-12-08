@@ -19,7 +19,19 @@ document.querySelectorAll("[data-para]").forEach((el) => { el.textContent = "par
 // Portada y decoración elegidas en el JSON (el script las pone en <html data-...>)
 const esRegalo = document.documentElement.dataset.portada === "regalo";
 const esNavidad = document.documentElement.dataset.decoracion === "navidad";
+const esSobre = document.documentElement.dataset.portada === "sobre";
+const conFlores = document.documentElement.dataset.decoracion === "flores";
+const finalFlores = TARJETA.final === "flores";
+document.documentElement.dataset.final = TARJETA.final || "confeti"; // para estilos.css (foto entre flores)
 if (esRegalo) $("cover").setAttribute("aria-label", "Abrir el regalo");
+if (esSobre) {
+  $("cover").setAttribute("aria-label", "Abrir la carta");
+  // el sello de lacre lleva la inicial del nombre
+  const inicial = TARJETA.nombre.trim().charAt(0).toUpperCase();
+  document.querySelectorAll(".lacre-mitad").forEach((m) => { m.textContent = inicial; });
+}
+if (esSobre || conFlores || finalFlores) Flores.simbolos(); // girasoles y lirios (flores.js)
+if (finalFlores) Flores.jardin($("jardin"));
 $("greeting").textContent = TARJETA.saludo;
 $("signature").textContent = TARJETA.firma;
 for (const parrafo of TARJETA.mensaje) {
@@ -80,6 +92,8 @@ function buildCandles() {
   cakeEl.classList.add("lit"); // velas encendidas: su luz se refleja en el glaseado
   cakeEl.classList.remove("celebrate");
   $("tree").classList.remove("lit"); // el arbolito vuelve a quedar apagado
+  $("gatito").classList.remove("feliz");
+  card.classList.remove("florece"); // el jardín vuelve a guardarse
 }
 
 function blowOut(candle) {
@@ -91,14 +105,20 @@ function blowOut(candle) {
     wish.textContent = "¡Que se cumpla tu deseo!";
     wish.classList.add("done");
     // Final elegido en el JSON: "fuegos" (cielo estrellado y fuegos) o confeti (por defecto)
+    // Final elegido en el JSON: "fuegos", "flores" (jardín y pétalos) o confeti (por defecto)
     if (TARJETA.final === "fuegos") Fuegos.start({ onBurst: playBoom });
-    else launchConfetti();
+    else if (finalFlores) {
+      card.classList.add("florece");
+      Flores.start($("petalos"), { reducido: reduceMotion });
+    } else launchConfetti();
+    if (conFlores) $("gatito").classList.add("feliz"); // el gato da un saltito
     vibrate();
     cakeEl.classList.remove("lit");
     cakeEl.classList.add("celebrate"); // saltito del pastel (estilos.css)
     if (esNavidad) $("tree").classList.add("lit"); // se encienden las luces y la estrella
     // la foto cae cuando el árbol ya terminó de encenderse (luces y estrella, ~1,5 s)
-    if (TARJETA.foto) fotoTimer = setTimeout(mostrarFoto, 1800);
+    // con el final "flores", cuando ya se abrieron (~1,9 s)
+    if (TARJETA.foto) fotoTimer = setTimeout(mostrarFoto, finalFlores ? 2300 : 1800);
   } else {
     wish.textContent = left === 1 ? "Queda 1 vela." : "Quedan " + left + " velas.";
   }
@@ -118,16 +138,18 @@ function vibrate() {
 // Abrir / cerrar
 // Cuánto tarda en cerrarse la portada (igual que sus transiciones en estilos.css):
 // el libro gira en 1,1 s; el regalo (carta, caja, tapa, lazo, regreso a la base) en ~1,35 s.
-const TURN_MS = reduceMotion ? 200 : esRegalo ? 1500 : 1100;
+// El sobre: la tarjeta se dobla, la carta entra, la solapa cierra y el sello se pega (~2,25 s).
+const TURN_MS = reduceMotion ? 200 : esRegalo ? 1500 : esSobre ? 2350 : 1100;
 let resetTimer = null;
 // Cuándo ya se ve el interior: el libro al terminar de girar; con el regalo, cuando la
 // carta salió de la caja (ver retrasos en estilos.css).
-const INTERIOR_MS = reduceMotion ? 50 : esRegalo ? 1300 : 900;
+const INTERIOR_MS = reduceMotion ? 50 : esRegalo ? 1300 : esSobre ? 2400 : 900;
 const conNieve = esRegalo && esNavidad;
 let openTimer = null;
 function openCard() {
   clearTimeout(resetTimer);
   card.classList.add("open");
+  if (esSobre) abrirCarta();
   playSong();
   openTimer = setTimeout(() => {
     const first = candlesEl.querySelector(".candle");
@@ -138,10 +160,12 @@ function openCard() {
 function closeCard() {
   clearTimeout(openTimer);
   ocultarFoto();
+  if (esSobre) cerrarCarta(); // antes de quitar "open": copia la tarjeta tal como se ve
   card.classList.remove("open");
   if (conNieve) Nieve.start(); // la escena vuelve: la nieve sigue cayendo
   stopSong();
   Fuegos.stop(); // si estaba la noche de fuegos, el fondo vuelve a la normalidad
+  Flores.stop();  // y si estaban cayendo pétalos, se detienen
   cover.focus({ preventScroll: true });
   // Reencender las velas cuando la portada ya tapó el interior, no a la vista
   resetTimer = setTimeout(buildCandles, TURN_MS);
@@ -179,6 +203,12 @@ const NOTAS = {
   G4: 392, A4: 440, B4: 493.88,
   C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
 };
+const CUMPLEANOS = [
+  ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
+  ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
+  ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 2],
+  ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 2.5]
+];
 
 // Canciones (campo "cancion" del JSON). Ambas son de dominio público.
 // melodia: [nota, duración en pulsos]; pulso: segundos por pulso.
@@ -187,12 +217,16 @@ const CANCIONES = {
   cumpleanos: {
     pulso: 0.42,
     timbre: "suave",
-    melodia: [
-      ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["C5", 1], ["B4", 2],
-      ["G4", .75], ["G4", .25], ["A4", 1], ["G4", 1], ["D5", 1], ["C5", 2],
-      ["G4", .75], ["G4", .25], ["G5", 1], ["E5", 1], ["C5", 1], ["B4", 1], ["A4", 2],
-      ["F5", .75], ["F5", .25], ["E5", 1], ["C5", 1], ["D5", 1], ["C5", 2.5]
-    ]
+    melodia: CUMPLEANOS
+  },
+  // "Cumpleaños feliz" como caja musical: una octava más aguda, notas que suenan como
+  // púas de metal (tono puro con armónicos que se apagan solos) y un poco de eco.
+  cajamusical: {
+    pulso: 0.46,
+    timbre: "caja",
+    octava: 2,
+    eco: true,
+    melodia: CUMPLEANOS
   },
   // "Jingle Bells" (estribillo, J. L. Pierpont, 1857), con campanitas y cascabeles
   navidad: {
@@ -224,21 +258,29 @@ function getNoise() {
 }
 
 // Una nota. "suave": triángulo (la de siempre). "campana": tono puro más su octava,
-// que se apaga rápido, como una campanita.
+// que se apaga rápido, como una campanita. "caja": púa de caja musical: el tono, unos
+// armónicos inarmónicos (como una lámina de metal) y una cola larga que se apaga sola.
+const PARCIALES = {
+  suave: [[1, 0.22]],
+  campana: [[1, 0.2], [2, 0.07]],
+  caja: [[1, 0.17], [2.76, 0.045], [5.4, 0.018]]
+};
 function nota(freq, t, len, timbre) {
-  const parciales = timbre === "campana" ? [[1, 0.2], [2, 0.07]] : [[1, 0.22]];
+  const parciales = PARCIALES[timbre] || PARCIALES.suave;
   for (const [mult, vol] of parciales) {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = timbre === "campana" ? "sine" : "triangle";
+    osc.type = timbre === "suave" ? "triangle" : "sine";
     osc.frequency.value = freq * mult;
-    const fin = timbre === "campana" ? Math.min(len * 0.95, 0.9) : len * 0.95;
+    const fin = timbre === "campana" ? Math.min(len * 0.95, 0.9)
+      : timbre === "caja" ? 1.6 / Math.sqrt(mult) // los armónicos altos se apagan antes
+      : len * 0.95;
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(vol, t + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, t + fin);
     osc.connect(gain).connect(master);
     osc.start(t);
-    osc.stop(t + len);
+    osc.stop(t + Math.max(len, fin));
   }
 }
 
@@ -267,11 +309,20 @@ function playSong() {
   master = audioCtx.createGain();
   master.connect(audioCtx.destination);
   const cancion = CANCIONES[TARJETA.cancion] || CANCIONES.cumpleanos;
+  if (cancion.eco) {
+    // eco suave: la señal vuelve 0,23 s después, cada vez más baja (como en una sala)
+    const retraso = audioCtx.createDelay(1);
+    const vuelta = audioCtx.createGain();
+    retraso.delayTime.value = 0.23;
+    vuelta.gain.value = 0.28;
+    master.connect(retraso).connect(vuelta).connect(retraso);
+    vuelta.connect(audioCtx.destination);
+  }
   const inicio = audioCtx.currentTime + 0.05;
   let t = inicio;
   for (const [n, dur] of cancion.melodia) {
     const len = dur * cancion.pulso;
-    nota(NOTAS[n], t, len, cancion.timbre);
+    nota(NOTAS[n] * (cancion.octava || 1), t, len, cancion.timbre);
     t += len;
   }
   if (cancion.cascabeles) {
@@ -280,7 +331,8 @@ function playSong() {
       cascabel(tp, p % 2 === 0 ? 0.05 : 0.03);
     }
   }
-  songTimer = setTimeout(stopSong, (t - audioCtx.currentTime) * 1000);
+  const cola = cancion.timbre === "caja" ? 1.8 : 0; // deja sonar la última nota y su eco
+  songTimer = setTimeout(stopSong, (t - audioCtx.currentTime + cola) * 1000);
 }
 
 // Sonido de los estallidos de los fuegos (también sintetizado). Mientras la canción
@@ -405,7 +457,7 @@ function tick() {
   if (!rafId) ctx.clearRect(0, 0, innerWidth, innerHeight);
 }
 
-drawCake($("cake"), { decoracion: TARJETA.decoracion });
+drawCake($("cake"), { decoracion: TARJETA.decoracion }); // con "flores" usa los símbolos de flores.js
 if (esNavidad) drawTree($("tree"));
 if (conNieve) {
   drawTree($("treeBig")); // el árbol grande de la portada, siempre encendido
@@ -419,7 +471,97 @@ buildCandles();
 // offsetWidth/offsetHeight miden el tamaño sin escalar, así que el cálculo no se
 // retroalimenta. Se recalcula al girar el celular, al cambiar el tamaño y al cargar
 // las fuentes (que cambian el alto del texto).
+// ---------- Portada "sobre": la carta doblada que se abre ----------
+// La carta que sale del sobre (.sobre-carta) es la tarjeta doblada por la mitad. Ya afuera,
+// .despliegue (dos mitades con una copia visual del interior) toma su sitio y su tamaño,
+// la mitad de arriba gira sobre el doblez y todo crece hasta el tamaño real. Al terminar se
+// muestra el interior de verdad (clase "desplegada"), idéntico a la copia. Al cerrar, al revés.
+const despliegue = $("despliegue");
+const mitadArriba = despliegue.querySelector(".arriba");
+let carta = null;          // dónde queda la carta fuera del sobre (medirCarta)
+let desplegarTimer = null;
+const APARECE_MS = 1350;   // cuando la carta ya salió (estilos.css: sube de 0,8 s a 1,4 s)
+
+// Sitio y tamaño de la carta ya fuera del sobre, relativos a la tarjeta. Se mide con
+// offsetTop/offsetWidth, que no incluyen transformaciones (ni el --fit de ajustarTamano).
+function medirCarta() {
+  if (!esSobre) return;
+  const sobre = document.querySelector(".sobre");
+  const papel = document.querySelector(".sobre-carta");
+  const inside = $("inside");
+  const subida = 0.68; // translateY(-68%) de .card.open .sobre-carta
+  carta = {
+    left: sobre.offsetLeft - sobre.offsetWidth / 2 + papel.offsetLeft,   // el sobre va centrado con translate(-50%, -50%)
+    top: sobre.offsetTop - sobre.offsetHeight / 2 + papel.offsetTop - subida * papel.offsetHeight,
+    w: papel.offsetWidth,
+    h: papel.offsetHeight,
+  };
+  despliegue.style.width = inside.offsetWidth + "px";
+  despliegue.style.height = inside.offsetHeight + "px";
+}
+
+// Transformación que convierte la tarjeta doblada (su mitad de abajo, con la de arriba
+// volteada encima) en el rectángulo de la carta que sale del sobre.
+function doblada() {
+  const iw = despliegue.offsetWidth, ih = despliegue.offsetHeight;
+  const sx = carta.w / iw, sy = carta.h / (ih / 2);
+  return `translate(${carta.left}px, ${carta.top - (ih / 2) * sy}px) scale(${sx}, ${sy})`;
+}
+
+// Copia el interior tal como se ve ahora (velas encendidas o apagadas) en las dos mitades.
+// Sin ids (no pueden repetirse) e inerte: es solo imagen, no se puede tocar ni leer.
+function copiarInterior() {
+  const inside = $("inside");
+  despliegue.querySelectorAll(".copia").forEach((hueco, i) => {
+    hueco.textContent = "";
+    const copia = inside.cloneNode(true);
+    copia.removeAttribute("id");
+    copia.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    copia.classList.add("inside-copia");
+    copia.inert = true;
+    copia.style.width = inside.offsetWidth + "px";
+    copia.style.height = inside.offsetHeight + "px";
+    hueco.style.top = i === 0 ? -(inside.offsetHeight / 2) + "px" : "0"; // la primera es la mitad de abajo
+    hueco.appendChild(copia);
+  });
+}
+
+function detenerDespliegue() {
+  clearTimeout(desplegarTimer);
+  for (const a of despliegue.getAnimations({ subtree: true })) a.cancel();
+}
+
+function abrirCarta() {
+  detenerDespliegue();
+  if (reduceMotion) { card.classList.add("desplegada"); return; }
+  medirCarta();
+  copiarInterior();
+  const plegada = doblada();
+  // visible desde que la carta salió hasta que la reemplaza el interior real
+  despliegue.animate([{ opacity: 1 }, { opacity: 1 }], { delay: APARECE_MS, duration: 1100 });
+  despliegue.animate([{ transform: plegada }, { transform: "none" }],
+    { delay: APARECE_MS, duration: 1000, easing: "cubic-bezier(0.45, 0.05, 0.25, 1)", fill: "both" });
+  mitadArriba.animate([{ transform: "rotateX(-180deg)" }, { transform: "rotateX(0deg)" }],
+    { delay: APARECE_MS + 120, duration: 880, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "both" });
+  desplegarTimer = setTimeout(() => card.classList.add("desplegada"), APARECE_MS + 1000);
+}
+
+function cerrarCarta() {
+  detenerDespliegue();
+  if (reduceMotion) { card.classList.remove("desplegada"); return; }
+  medirCarta();
+  copiarInterior();
+  card.classList.remove("desplegada");
+  // se dobla (0 s) y se encoge hasta ser la carta (0,25 s); a los 0,85 s la carta del sobre la reemplaza
+  despliegue.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 850 });
+  mitadArriba.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-180deg)" }],
+    { duration: 550, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "both" });
+  despliegue.animate([{ transform: "none" }, { transform: doblada() }],
+    { delay: 250, duration: 600, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "both" });
+}
+
 function ajustarTamano() {
+  medirCarta();
   const stage = document.querySelector(".stage");
   const raiz = getComputedStyle(document.documentElement);
   const cuerpo = getComputedStyle(document.body);

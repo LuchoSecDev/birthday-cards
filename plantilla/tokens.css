@@ -26,6 +26,14 @@
   --holly-deep: #1f5638;  /* sombra del arbolito */
   --holly-berry: #d8364a; /* frutos rojos del acebo */
   --trunk: #6b4a3a;       /* tronco del arbolito */
+  --girasol: #f6b42c;     /* pétalos de girasol (decoración y final "flores") */
+  --girasol-centro: #5b3416;
+  --lirio: #fbd3e2;       /* pétalos de lirio */
+  --lirio-centro: #e0577f;
+  --tallo: #4f8a4b;       /* tallos y hojas */
+  --gato: #57505c;        /* gatito de la portada "sobre" y de la decoración "flores" */
+  --gato-claro: #8d8592;
+  --lacre: #b8235a;       /* sello de lacre del sobre */
 
   --font-display: "Shrikhand", "Georgia", serif;
   --font-body: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -62,4 +70,22 @@
   --mint: #cdb8ff;
   --frosting-2: #e6d9ff;
   --plate: #ddd3ea;
+}
+
+/* Tema "rosado": noche frambuesa, portada rosa y girasol como contraste.
+   Títulos en DM Serif Display, más de carta que Shrikhand (cuya "z" parece una "x"). */
+:root[data-tema="rosado"] {
+  --font-display: "DM Serif Display", "Georgia", serif;
+  --font-velas: "Shrikhand", "Georgia", serif; /* las cifras de las velas siguen gruesas */
+  --night: #2a0e20;
+  --night-2: #5b2149;
+  --paper: #fff7f9;
+  --ink: #3a1d2b;
+  --ink-soft: #85606f;
+  --accent: #e56b9d;
+  --accent-deep: #b23c70;
+  --marigold: #f6b42c;
+  --mint: #ffd3e3;
+  --frosting-2: #ffd6e5;
+  --plate: #edd8e1;
 }

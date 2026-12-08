@@ -58,28 +58,28 @@ if ($null -ne $datos.numero) {
     $errores += "'velas' debe ser un número entero entre 1 y 9 (o usa 'numero' para velas con forma de número)."
 }
 # Temas definidos en plantilla\tokens.css; uno nuevo hay que añadirlo en los dos sitios.
-$temas = "coral", "azul", "morado"
+$temas = "coral", "azul", "morado", "rosado"
 $tema = if ($null -ne $datos.tema) { $datos.tema } else { "coral" }
 if ($tema -notin $temas) {
     $errores += "'tema' debe ser uno de: $($temas -join ', ')."
 }
 # Qué pasa al apagar la última vela (lo interpreta plantilla\tarjeta.js).
-$finales = "confeti", "fuegos"
+$finales = "confeti", "fuegos", "flores"
 if ($null -ne $datos.final -and $datos.final -notin $finales) {
     $errores += "'final' debe ser uno de: $($finales -join ', ')."
 }
 # Cómo se abre la tarjeta y adornos opcionales (estilos.css y tarjeta.js los interpretan).
-$portadas = "libro", "regalo"
+$portadas = "libro", "regalo", "sobre"
 $portada = if ($null -ne $datos.portada) { $datos.portada } else { "libro" }
 if ($portada -notin $portadas) {
     $errores += "'portada' debe ser uno de: $($portadas -join ', ')."
 }
 # Canción al abrir (las define CANCIONES en plantilla\tarjeta.js)
-$canciones = "cumpleanos", "navidad"
+$canciones = "cumpleanos", "navidad", "cajamusical"
 if ($null -ne $datos.cancion -and $datos.cancion -notin $canciones) {
     $errores += "'cancion' debe ser uno de: $($canciones -join ', ')."
 }
-$decoraciones = "ninguna", "navidad"
+$decoraciones = "ninguna", "navidad", "flores"
 $decoracion = if ($null -ne $datos.decoracion) { $datos.decoracion } else { "ninguna" }
 if ($decoracion -notin $decoraciones) {
     $errores += "'decoracion' debe ser uno de: $($decoraciones -join ', ')."
@@ -117,7 +117,7 @@ if ($errores.Count -gt 0) {
 if (Test-Path $salida) { Remove-Item -Recurse -Force $salida }
 New-Item -ItemType Directory -Force $salida | Out-Null
 
-foreach ($archivo in "tokens.css", "pastel.css", "estilos.css", "pastel.js", "fuegos.js", "nieve.js", "tarjeta.js") {
+foreach ($archivo in "tokens.css", "pastel.css", "estilos.css", "pastel.js", "fuegos.js", "nieve.js", "flores.js", "tarjeta.js") {
     Copy-Item (Join-Path $plantilla $archivo) $salida
 }
 

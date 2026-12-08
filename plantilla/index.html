@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Gochi+Hand&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Gochi+Hand&family=Shrikhand&family=DM+Serif+Display&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="pastel.css">
 <link rel="stylesheet" href="estilos.css">
@@ -34,6 +34,8 @@
 <!-- Final "fuegos" (fuegos.js): el cielo va detrás de la tarjeta, los fuegos delante -->
 <div id="nightsky" aria-hidden="true"><canvas id="stars"></canvas></div>
 <canvas id="fireworks" aria-hidden="true"></canvas>
+<!-- Final "flores" (flores.js): pétalos que caen delante de la tarjeta -->
+<canvas id="petalos" aria-hidden="true"></canvas>
 
 <main class="stage">
   <div class="card" id="card">
@@ -73,6 +75,51 @@
           </g>
         </svg>
       </span>
+
+      <!-- Portada "sobre": una carta cerrada con sello de lacre (la inicial del nombre) y
+           un gatito que se asoma. Al tocar, el sello se parte, la solapa se abre y la carta
+           sube; luego el sobre se va y aparece el interior. Flores de flores.js. -->
+      <span class="sobre-escena" aria-hidden="true">
+        <span class="scene-title">¡Feliz cumpleaños!</span>
+        <span class="scene-to" data-para></span>
+        <svg class="esquina e1"><use href="#cabeza-girasol"/></svg>
+        <svg class="esquina e2"><use href="#cabeza-lirio"/></svg>
+        <svg class="esquina e3"><use href="#cabeza-lirio"/></svg>
+        <svg class="esquina e4"><use href="#cabeza-girasol"/></svg>
+        <span class="gift-hint">Toca el sello</span>
+      </span>
+      <span class="sobre" aria-hidden="true">
+        <!-- Silueta de gato asomada detrás del sobre: solo orejas, cabeza y ojos que brillan -->
+        <svg class="gato-asoma" viewBox="0 0 60 46">
+          <defs>
+            <linearGradient id="pielAsoma" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color: color-mix(in srgb, var(--gato) 70%, #fff)"/>
+              <stop offset="0.45" style="stop-color: var(--gato)"/>
+              <stop offset="1" style="stop-color: color-mix(in srgb, var(--gato) 60%, #000)"/>
+            </linearGradient>
+            <radialGradient id="irisAsoma"><stop offset="0" stop-color="#ffe9a0"/><stop offset="0.6" stop-color="#e9a72a"/><stop offset="1" stop-color="#9a5a0c"/></radialGradient>
+          </defs>
+          <path fill="url(#pielAsoma)" d="M7 46 C 6 36, 8 28, 11 22 C 10 15, 10.5 8, 12 2.5 C 16 5, 20 9.5, 23 14 C 27.5 12.8, 32.5 12.8, 37 14 C 40 9.5, 44 5, 48 2.5 C 49.5 8, 50 15, 49 22 C 52 28, 54 36, 53 46 Z"/>
+          <path d="M14 8 C 15.5 10, 17.5 12.5, 19.5 15" style="fill: none; stroke: color-mix(in srgb, var(--lirio-centro) 40%, var(--gato)); stroke-width: 2.2; stroke-linecap: round; opacity: 0.6"/>
+          <path d="M46 8 C 44.5 10, 42.5 12.5, 40.5 15" style="fill: none; stroke: color-mix(in srgb, var(--lirio-centro) 40%, var(--gato)); stroke-width: 2.2; stroke-linecap: round; opacity: 0.6"/>
+          <g class="ojos">
+            <path fill="url(#irisAsoma)" d="M17.5 28 C 19.5 24.6, 24.8 24.6, 26.6 28 C 24.8 31, 19.5 31, 17.5 28 Z"/>
+            <path fill="url(#irisAsoma)" d="M33.4 28 C 35.2 24.6, 40.5 24.6, 42.5 28 C 40.5 31, 35.2 31, 33.4 28 Z"/>
+            <ellipse cx="22" cy="28" rx="0.9" ry="2.6" fill="#140f12"/>
+            <ellipse cx="38" cy="28" rx="0.9" ry="2.6" fill="#140f12"/>
+            <circle cx="23.2" cy="26.6" r="0.7" fill="#fff" opacity="0.9"/>
+            <circle cx="39.2" cy="26.6" r="0.7" fill="#fff" opacity="0.9"/>
+          </g>
+          <path d="M28.6 35 L31.4 35 L30 36.4 Z" style="fill: color-mix(in srgb, var(--lirio-centro) 45%, var(--gato))"/>
+          <path d="M24 37 L4 34.5 M24 38.5 L5 39.5 M36 37 L56 34.5 M36 38.5 L55 39.5" style="fill: none; stroke: #fff; stroke-opacity: 0.45; stroke-width: 0.35"/>
+        </svg>
+        <span class="sobre-fondo"></span>
+        <span class="sobre-carta"></span>
+        <span class="sobre-frente"></span>
+        <span class="sobre-solapa"></span>
+        <span class="patitas"><span></span><span></span></span>
+        <span class="lacre"><span class="lacre-mitad izq"></span><span class="lacre-mitad der"></span></span>
+      </span>
     </button>
 
     <section class="inside" id="inside" aria-live="polite">
@@ -85,6 +132,27 @@
         </div>
         <!-- Arbolito de la decoración "navidad": sus luces se encienden al soplar -->
         <svg class="tree" id="tree" viewBox="0 0 80 150" aria-hidden="true"></svg>
+        <!-- Gato de la decoración "flores": silueta de perfil sentada junto al pastel, con la
+             luz cálida de las velas en el lado que da hacia ellas. Salta al apagarlas. -->
+        <svg class="gatito" id="gatito" viewBox="0 0 70 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="pielGato" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" style="stop-color: color-mix(in srgb, var(--gato) 55%, #f0b070)"/>
+              <stop offset="0.3" style="stop-color: var(--gato)"/>
+              <stop offset="1" style="stop-color: color-mix(in srgb, var(--gato) 55%, #000)"/>
+            </linearGradient>
+            <radialGradient id="irisGato"><stop offset="0" stop-color="#ffe9a0"/><stop offset="0.6" stop-color="#e9a72a"/><stop offset="1" stop-color="#9a5a0c"/></radialGradient>
+          </defs>
+          <path class="cola" fill="none" stroke="url(#pielGato)" d="M50 96 C 42 99.5, 26 99.5, 17 96.5 C 12 95, 10.5 91.5, 12.5 88.5"/>
+          <path fill="url(#pielGato)" d="M53 97 C 61 96, 64 85, 61.5 73 C 59 61, 52 51, 44 45 C 41.5 43, 40.5 39, 41 35 C 41.8 30, 42.5 25, 41.5 20.5 L 42.2 9.5 L 35.5 15.5 L 31 8 L 28.6 16.4 C 25 18, 22 21.5, 20.6 25.5 C 19.6 27.6, 17 28.6, 15.6 30.6 C 16.2 32.8, 18.6 33.8, 21.4 34.6 C 24.6 35.8, 27.4 37.5, 28.2 41.5 C 27.6 50, 25.6 60, 26.2 72 C 26.6 82, 25.4 91, 24.6 95.6 C 24.4 98, 30.6 98.4, 31.4 96 C 32 90.5, 33.2 85, 35 81 C 36.4 88, 37.6 93.5, 38.6 97 Z"/>
+          <path d="M33.5 12.5 L 31.8 10.5 L 30.2 15.2" style="fill: color-mix(in srgb, var(--lirio-centro) 35%, var(--gato)); opacity: 0.7"/>
+          <g class="ojos">
+            <path fill="url(#irisGato)" d="M22.2 25.6 C 23.6 23.4, 27 23.3, 28.2 25.2 C 26.8 27.2, 23.6 27.5, 22.2 25.6 Z"/>
+            <ellipse cx="24.4" cy="25.4" rx="0.6" ry="1.6" fill="#140f12"/>
+            <circle cx="25.4" cy="24.6" r="0.5" fill="#fff" opacity="0.9"/>
+          </g>
+          <path d="M18 32.5 L 3 29.5 M18.5 33.6 L 4 34.5 M19.5 34.4 L 6 38.5" style="fill: none; stroke: #fff; stroke-opacity: 0.5; stroke-width: 0.35"/>
+        </svg>
       </div>
 
       <p class="wish" id="wish">Toca cada vela para apagarla.</p>
@@ -100,8 +168,26 @@
       <p class="eyebrow">Toca la tarjeta para cerrarla</p>
     </section>
 
-    <!-- Foto opcional (campo "foto"): polaroid que cae sobre la carta al apagar las velas -->
+    <!-- Portada "sobre": la carta doblada por la mitad que se abre mientras crece. Son dos
+         copias visuales del interior (tarjeta.js): la mitad de abajo y la de arriba, que
+         empieza volteada sobre la otra y gira sobre el doblez. Al terminar se muestra el
+         interior real, idéntico. -->
+    <div class="despliegue" id="despliegue" aria-hidden="true">
+      <div class="mitad abajo"><div class="copia"></div></div>
+      <div class="mitad arriba">
+        <div class="cara"><div class="copia"></div></div>
+        <div class="dorso"></div>
+      </div>
+    </div>
+
+    <!-- Final "flores": girasoles y lirios que crecen a los lados de la carta (flores.js) -->
+    <div class="jardin" id="jardin" aria-hidden="true"></div>
+
+    <!-- Foto opcional (campo "foto"): polaroid que cae sobre la carta al apagar las velas.
+         Con el final "flores" va "prensada" entre un girasol y un lirio. -->
     <button class="polaroid" id="polaroid" type="button" aria-label="Cerrar la foto" hidden>
+      <svg class="polaroid-flor pf1" aria-hidden="true"><use href="#cabeza-girasol"/></svg>
+      <svg class="polaroid-flor pf2" aria-hidden="true"><use href="#cabeza-lirio"/></svg>
       <img id="polaroidImg" alt="">
       <span class="polaroid-pie" id="polaroidPie"></span>
       <span class="polaroid-cerrar">Toca para cerrar</span>
@@ -110,11 +196,12 @@
 </main>
 
 <!-- Orden importante: datos.js define window.TARJETA, pastel.js define drawCake() y
-     drawTree(), fuegos.js define Fuegos y nieve.js define Nieve; tarjeta.js los usa. -->
+     drawTree(), fuegos.js define Fuegos, nieve.js define Nieve y flores.js define Flores; tarjeta.js los usa. -->
 <script src="datos.js"></script>
 <script src="pastel.js"></script>
 <script src="fuegos.js"></script>
 <script src="nieve.js"></script>
+<script src="flores.js"></script>
 <script src="tarjeta.js"></script>
 </body>
 </html>

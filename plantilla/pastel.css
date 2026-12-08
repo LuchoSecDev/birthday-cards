@@ -9,6 +9,7 @@
 .cake .berry         { fill: var(--accent-deep); }
 .cake .holly         { fill: var(--holly); }
 .cake .holly-berry   { fill: var(--holly-berry); }
+.cake .hoja          { fill: var(--tallo); } /* hojas de las flores de azúcar */
 .cake .plate         { fill: var(--plate); }
 .cake .plate-rim     { fill: var(--paper); }
 .cake .s1 { fill: var(--marigold); }

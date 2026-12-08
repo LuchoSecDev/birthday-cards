@@ -8,8 +8,11 @@
 //
 // La cara de arriba del piso alto está centrada en y = 12: ahí se apoyan las velas.
 // opciones.decoracion === "navidad": ramitas de acebo en lugar de frutos con crema.
+// opciones.decoracion === "flores": girasoles y lirios de azúcar (usa los símbolos
+// #cabeza-girasol y #cabeza-lirio de flores.js, que deben existir en la página).
 function drawCake(svg, opciones = {}) {
   const navidad = opciones.decoracion === "navidad";
+  const flores = opciones.decoracion === "flores";
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent = svg) => {
     const node = document.createElementNS(NS, tag);
@@ -144,6 +147,7 @@ function drawCake(svg, opciones = {}) {
     const x = 130 + 74 * 0.8 * Math.cos(t);
     const y = 12 + 9 * 0.8 * Math.sin(t);
     if (navidad) holly(x, y);
+    else if (flores) flor(angle % 2 ? "lirio" : "girasol", x, y - 2, 15);
     else {
       el("circle", { cx: x, cy: y, r: 5, class: "frosting" });
       el("circle", { cx: x, cy: y - 4, r: 3.8, class: "berry" });
@@ -154,6 +158,27 @@ function drawCake(svg, opciones = {}) {
     // una ramita más grande al frente de cada piso
     holly(130, frontY(130, 12, 74, 9, 130) + 4, 1.3);
     holly(130, frontY(130, 70, 106, 12, 130) + 4, 1.4);
+  }
+
+  if (flores) {
+    // al frente: un girasol grande en el piso de arriba y un ramito en el de abajo
+    hojas(130, frontY(130, 34, 74, 9, 130), 1);
+    flor("girasol", 130, frontY(130, 34, 74, 9, 130), 26);
+    hojas(130, frontY(130, 98, 106, 12, 130), 1.2);
+    flor("lirio", 114, frontY(130, 98, 106, 12, 114), 26);
+    flor("girasol", 145, frontY(130, 100, 106, 12, 145), 24);
+  }
+
+  // Flor de azúcar centrada en (x, y), de tamaño "tam", con una sombra suave debajo
+  function flor(tipo, x, y, tam) {
+    el("ellipse", { cx: x + 1, cy: y + tam * 0.36, rx: tam * 0.4, ry: tam * 0.12, class: "shade" });
+    el("use", { href: "#cabeza-" + tipo, x: x - tam / 2, y: y - tam / 2, width: tam, height: tam });
+  }
+  // Dos hojas que asoman detrás de las flores del frente
+  function hojas(x, y, s) {
+    for (const [dx, rot] of [[-15, -28], [15, 28]]) {
+      el("ellipse", { cx: x + dx * s, cy: y + 3 * s, rx: 9 * s, ry: 3.4 * s, class: "hoja", transform: `rotate(${rot} ${x + dx * s} ${y + 3 * s})` });
+    }
   }
 
   // Ramita de acebo: dos hojas y tres frutos rojos, centrada en (x, y)

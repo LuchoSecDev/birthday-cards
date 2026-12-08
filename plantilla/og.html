@@ -9,7 +9,7 @@
      Composición centrada a propósito: WhatsApp a veces muestra solo un recorte cuadrado
      del centro (630x630), así que título, pastel y nombre caben en ese cuadrado. -->
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Gochi+Hand&family=Shrikhand&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Gochi+Hand&family=Shrikhand&family=DM+Serif+Display&display=block">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="pastel.css">
 <style>
@@ -68,7 +68,7 @@
   .cake *, .cake { animation: none !important; transition: none !important; }
   .cake .sheen { display: none; }
   .cake .digit {
-    font-family: var(--font-display);
+    font-family: var(--font-velas, var(--font-display));
     font-size: 78px;
     fill: url(#stripes);
     stroke: var(--accent-deep);
@@ -87,6 +87,7 @@
 
 <script src="datos.js"></script>
 <script src="pastel.js"></script>
+<script src="flores.js"></script>
 <script>
   const datos = window.TARJETA;
   // El tema va primero: los colores que se leen más abajo dependen de él.
@@ -94,6 +95,7 @@
   document.getElementById("to").textContent = "para " + datos.nombre;
 
   const svg = document.getElementById("cake");
+  if (datos.decoracion === "flores") Flores.simbolos(); // girasoles y lirios de azúcar
   drawCake(svg, { decoracion: datos.decoracion });
   svg.classList.add("lit"); // con la luz de las velas sobre el glaseado
 

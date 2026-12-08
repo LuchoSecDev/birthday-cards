@@ -17,6 +17,7 @@ plantilla/          código y diseño, igual para todas las personas
   tarjeta.js        abrir/cerrar, velas, confeti, vibración, canción
   fuegos.js         final "fuegos": cielo estrellado y fuegos artificiales
   nieve.js          copos de nieve de la portada "regalo" navideña
+  flores.js         girasoles y lirios (portada "sobre", decoración y final "flores")
   og.html           plantilla de la imagen de vista previa (og.png, 1200x630)
   favicon.svg       icono de la pestaña (pastel); el script le pone los colores del
                     tema y genera apple-touch-icon.png (180x180) para Safari/iPhone
@@ -53,13 +54,13 @@ El script valida el JSON y explica qué campo está mal antes de generar nada.
 | `saludo` | Título del mensaje interior |
 | `mensaje` | Lista de párrafos (admite emojis) |
 | `firma` | Firma al final |
-| `tema` | Opcional: `coral` (por defecto), `azul` o `morado`. Los temas viven en `plantilla/tokens.css` |
-| `portada` | Opcional: cómo se abre. `libro` (por defecto, la portada gira) o `regalo` (escena nocturna con el regalo en la base del árbol y nieve cayendo; al tocar, el regalo se acerca, se abre y sale la carta) |
-| `cancion` | Opcional: música al abrir. `cumpleanos` (por defecto, "Cumpleaños feliz") o `navidad` ("Jingle Bells" con campanitas y cascabeles) |
-| `decoracion` | Opcional: `ninguna` (por defecto) o `navidad` (acebo en el pastel y un arbolito cuyas luces y estrella se encienden al soplar) |
+| `tema` | Opcional: `coral` (por defecto), `azul`, `morado` o `rosado`. Los temas viven en `plantilla/tokens.css` |
+| `portada` | Opcional: cómo se abre. `libro` (por defecto, la portada gira) o `regalo` (escena nocturna con el regalo en la base del árbol y nieve cayendo; al tocar, el regalo se acerca, se abre y sale la carta) o `sobre` (una carta con sello de lacre con la inicial del nombre y un gato asomado; al tocar el sello se parte, la solapa se abre y la carta sale) |
+| `cancion` | Opcional: música al abrir. `cumpleanos` (por defecto, "Cumpleaños feliz") o `navidad` ("Jingle Bells" con campanitas y cascabeles) o `cajamusical` ("Cumpleaños feliz" con sonido de caja musical y eco) |
+| `decoracion` | Opcional: `ninguna` (por defecto), `navidad` (acebo en el pastel y un arbolito cuyas luces y estrella se encienden al soplar) o `flores` (girasoles y lirios de azúcar en el pastel y la silueta de un gato junto a él, que salta al soplar) |
 | `velas` | De 1 a 9 velas normales |
 | `numero` | Opcional: velas con forma de número (ej. `18`, hasta 99). Si está, reemplaza a `velas` |
-| `final` | Opcional: qué pasa al apagar la última vela. `confeti` (por defecto) o `fuegos` (el fondo se oscurece, aparece un cielo estrellado y salen fuegos artificiales) |
+| `final` | Opcional: qué pasa al apagar la última vela. `confeti` (por defecto) o `fuegos` (el fondo se oscurece, aparece un cielo estrellado y salen fuegos artificiales) o `flores` (se abren ramilletes de girasoles y lirios en las esquinas de la carta y caen pétalos; la foto aparece "prensada" entre flores) |
 | `foto` | Opcional: ruta de una foto dentro de `personas/` (ej. `ana/foto.jpg`). Aparece como polaroid al apagar las velas. El script la reduce a 1000 px y le quita los datos ocultos de la cámara (EXIF, incluida la ubicación GPS) |
 | `pieFoto` | Opcional: texto escrito a mano bajo la foto |
 | `url` | Dirección donde se publicará, sin `/` final (la necesita la vista previa) |
